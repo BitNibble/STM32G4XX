@@ -311,7 +311,7 @@ static void st7789_draw_pixel(ST7789_par* par, uint16_t x, uint16_t y, uint16_t 
 }
 
 static void st7789_fill_screen(ST7789_par* par, uint16_t color) {
-	st7789_cs_low(par);
+	//st7789_cs_low(par);
 	st7789_set_window(par, 0, 0, (par->width - 1), (par->height - 1));
 	for (uint16_t y = 0; y < par->height; y++) {
 		for (uint16_t x = 0; x < par->width; x++) {
@@ -319,7 +319,7 @@ static void st7789_fill_screen(ST7789_par* par, uint16_t color) {
 		}
 	}
 	st7789_spi_flush(par);
-	st7789_cs_high(par);
+	//st7789_cs_high(par);
 }
 
 static inline void st7789_draw_bits_fast(ST7789_par* par, uint8_t byte, uint8_t n_bits, uint16_t fg, uint16_t bg) {
