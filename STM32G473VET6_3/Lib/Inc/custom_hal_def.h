@@ -7,7 +7,6 @@ License:  GNU General Public License
 	#define CUSTOM_HAL_DEF_H
 
 #include <stdint.h>
-#include <inttypes.h>
 #include <stddef.h>
 
 #if !defined (HSE_VALUE)

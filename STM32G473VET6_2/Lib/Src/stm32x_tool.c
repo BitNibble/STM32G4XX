@@ -6,6 +6,7 @@ Hardware: STM32
 *****************************************/
 #include "stm32x_tool.h"
 
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdarg.h>

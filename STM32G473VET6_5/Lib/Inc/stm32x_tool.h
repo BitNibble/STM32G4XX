@@ -8,8 +8,6 @@ Hardware: STM32
 	#define STM32GXXX_TOOL_H
 
 #include <stdint.h>
-#include <inttypes.h>
-#include <stddef.h>
 
 /*** Define & Macro Constants ***/
 #define ZERO 0

@@ -8,7 +8,6 @@ Hardware: STM32
 	#define STM32GXXX_IRQ_H
 
 #include <stdint.h>
-#include <inttypes.h>
 #include <stddef.h>
 
 #ifdef __cplusplus

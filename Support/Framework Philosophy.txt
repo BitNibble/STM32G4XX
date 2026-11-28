@@ -1,15 +1,16 @@
 Framework:
 
--dev() exposes MCU hardware.
--exe() contains hardware-independent utilities.
+-dev() query clock, enable disable peripherals, enable disable Interrupt Handlers, enable disable certain features.
+-exe() contains hardware-independent utilities. Bit manipulation, fall threw delay, toggle, helper functions.
 -Internal MCU peripherals use the singleton template.
--External devices use the instance template.
+-External devices use the multi instance template.
+-reg access peripheral register instance
 -get reads.
 -set configures.
 -run performs actions.
 -Drivers should follow the reference manual's procedures.
 -Application code should not manipulate peripheral registers directly.
--Deterministic behavior, unrecognized states are ignored and flagged.
+-Deterministic behaviour, unrecognized states are ignored and flagged.
 
 -Keep it close to the hardware.
 -Keep it consistent.
