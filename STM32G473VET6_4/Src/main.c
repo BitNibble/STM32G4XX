@@ -43,12 +43,10 @@ void tim1_blink_setup(void)
     TIM1->CR2   &= ~TIM_CR2_CCPC;
     TIM1->CR1   |= TIM_CR1_ARPE;
 
-    //tim1()->run->nvic_u_enable(2);
-    tim1()->run->interrupt_u_enable();
+    tim1()->flag->u_enable();
     dev()->enable_irq(TIM1_UP_TIM16_IRQn);
 
-    //tim1()->run->nvic_cc1_enable(2);
-    tim1()->run->interrupt_cc1_enable();
+    tim1()->flag->cc1_enable();
     dev()->enable_irq(TIM1_CC_IRQn);
 
     tim1()->run->start();

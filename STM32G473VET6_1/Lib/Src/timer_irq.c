@@ -38,8 +38,8 @@ void TIM1_BRK_TIM15_IRQHandler(void)
         TIM1->SR = ~TIM_SR_B2IF;
         (void)TIM1->SR;
 
-        if (irq()->timer->tim1->break2 != NULL)
-            irq()->timer->tim1->break2();
+        if (irq()->timer->tim1->break2_event != NULL)
+            irq()->timer->tim1->break2_event();
         else
             tim1_brk2_callback();
     }
@@ -345,8 +345,8 @@ void TIM8_BRK_IRQHandler(void)
         TIM8->SR = ~TIM_SR_B2IF;
         (void)TIM8->SR;
 
-        if (irq()->timer->tim8->break2 != NULL)
-            irq()->timer->tim8->break2();
+        if (irq()->timer->tim8->break2_event != NULL)
+            irq()->timer->tim8->break2_event();
         else
             tim8_brk2_callback();
     }
@@ -885,8 +885,8 @@ void TIM20_BRK_IRQHandler(void)
         TIM20->SR = ~TIM_SR_B2IF;
         (void)TIM20->SR;
 
-        if (irq()->timer->tim20->break2 != NULL)
-            irq()->timer->tim20->break2();
+        if (irq()->timer->tim20->break2_event != NULL)
+            irq()->timer->tim20->break2_event();
         else
             tim20_brk2_callback();
     }

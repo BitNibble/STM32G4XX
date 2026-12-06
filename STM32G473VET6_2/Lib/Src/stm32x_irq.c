@@ -11,16 +11,16 @@ Hardware: STM32
 -------------------------------------------------------------*/
 
 static irq_tim_event_t tim1 = {0};
-static irq_tim_event_t tim2 = {0};
-static irq_tim_event_t tim3 = {0};
-static irq_tim_event_t tim4 = {0};
-static irq_tim_event_t tim5 = {0};
-static irq_tim_event_t tim6 = {0};
-static irq_tim_event_t tim7 = {0};
-static irq_tim_event_t tim8 = {0};
-static irq_tim_event_t tim15 = {0};
-static irq_tim_event_t tim16 = {0};
-static irq_tim_event_t tim17 = {0};
+static irq_tim2to5_event_t tim2 = {0};
+static irq_tim2to5_event_t tim3 = {0};
+static irq_tim2to5_event_t tim4 = {0};
+static irq_tim2to5_event_t tim5 = {0};
+static irq_tim6and7_event_t tim6 = {0};
+static irq_tim6and7_event_t tim7 = {0};
+static irq_tim8_event_t tim8 = {0};
+static irq_tim15_event_t tim15 = {0};
+static irq_tim16and17_event_t tim16 = {0};
+static irq_tim16and17_event_t tim17 = {0};
 static irq_tim_event_t tim20 = {0};
 
 static irq_tim_t tim =

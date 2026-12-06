@@ -111,7 +111,7 @@ int main(void)
     tim1()->par->prescaler = 119;
     tim1()->par->autoreload = 19999;
     tim1()->run->init_by_ticks(tim1()->par->prescaler, tim1()->par->autoreload);
-    tim1()->run->interrupt_u_enable();
+    tim1()->flag->u_enable();
     dev()->enable_irq(TIM1_UP_TIM16_IRQn);
     irq()->timer->tim1->update = blink;
     //tim1()->run->start();

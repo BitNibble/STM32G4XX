@@ -22,7 +22,7 @@ C_DEPS += \
 
 # Each subdirectory must supply rules for building sources it contributes
 Src/%.o Src/%.su Src/%.cyclo: ../Src/%.c Src/subdir.mk
-	arm-none-eabi-gcc "$<" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DSTM32G4 -c -I"C:/Embedded/STM32G4XX/STM32G473VET6_1/Drivers/CMSIS/Device/ST/STM32G4xx/Include" -I"C:/Embedded/STM32G4XX/STM32G473VET6_1/Drivers/CMSIS/Include" -I"C:/Embedded/STM32G4XX/STM32G473VET6_1/Lib/Inc" -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"$(@:%.o=%.d)" -MT"$@" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "$@"
+	arm-none-eabi-gcc "$<" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DSTM32G4 -c -I"C:/Embedded/STM32G4XX/STM32G473VET6_1/Drivers/CMSIS/Device/ST/STM32G4xx/Include" -I"C:/Embedded/STM32G4XX/STM32G473VET6_1/Drivers/CMSIS/Include" -I"C:/Embedded/STM32G4XX/STM32G473VET6_1/Lib/Inc" -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -ftls-model=local-exec -MMD -MP -MF"$(@:%.o=%.d)" -MT"$@" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "$@"
 
 clean: clean-Src
 

@@ -33,25 +33,76 @@ typedef struct
     callback_t cc3;
     callback_t cc4;
     callback_t trigger;
-    callback_t commutation;
     callback_t break_event;
-    callback_t break2;
+    callback_t break2_event;
+    callback_t commutation;
 
 } irq_tim_event_t;
 
 typedef struct
 {
+    callback_t update;
+    callback_t cc1;
+    callback_t cc2;
+    callback_t cc3;
+    callback_t cc4;
+
+} irq_tim2to5_event_t;
+
+typedef struct
+{
+    callback_t update;
+
+} irq_tim6and7_event_t;
+
+typedef struct
+{
+    callback_t update;
+    callback_t cc1;
+    callback_t cc2;
+    callback_t cc3;
+    callback_t cc4;
+    callback_t trigger;
+    callback_t break_event;
+    callback_t break2_event;
+    callback_t commutation;
+    callback_t repeat_event;
+    callback_t dma_event;
+
+} irq_tim8_event_t;
+
+typedef struct
+{
+    callback_t update;
+    callback_t cc1;
+    callback_t cc2;
+    callback_t trigger;
+    callback_t break_event;
+    callback_t commutation;
+
+} irq_tim15_event_t;
+
+typedef struct
+{
+    callback_t update;
+    callback_t cc1;
+    callback_t break_event;
+
+} irq_tim16and17_event_t;
+
+typedef struct
+{
     irq_tim_event_t *tim1;
-    irq_tim_event_t *tim2;
-    irq_tim_event_t *tim3;
-    irq_tim_event_t *tim4;
-    irq_tim_event_t *tim5;
-    irq_tim_event_t *tim6;
-    irq_tim_event_t *tim7;
-    irq_tim_event_t *tim8;
-    irq_tim_event_t *tim15;
-    irq_tim_event_t *tim16;
-    irq_tim_event_t *tim17;
+    irq_tim2to5_event_t *tim2;
+    irq_tim2to5_event_t *tim3;
+    irq_tim2to5_event_t *tim4;
+    irq_tim2to5_event_t *tim5;
+    irq_tim6and7_event_t *tim6;
+    irq_tim6and7_event_t *tim7;
+    irq_tim8_event_t *tim8;
+    irq_tim15_event_t *tim15;
+    irq_tim16and17_event_t *tim16;
+    irq_tim16and17_event_t *tim17;
     irq_tim_event_t *tim20;
 
 } irq_tim_t;
