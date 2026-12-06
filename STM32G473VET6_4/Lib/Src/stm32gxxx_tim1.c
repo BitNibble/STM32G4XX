@@ -215,6 +215,19 @@ static uint16_t t1_get_capture(tim1_ch_t ch) {
     }
 }
 
+static void t1_dma_u_en(void)   { SET_BIT(TIM1->DIER, TIM_DIER_UDE); }
+static void t1_dma_u_di(void)   { CLEAR_BIT(TIM1->DIER, TIM_DIER_UDE); }
+static void t1_dma_t_en(void)   { SET_BIT(TIM1->DIER, TIM_DIER_TDE); }
+static void t1_dma_t_di(void)   { CLEAR_BIT(TIM1->DIER, TIM_DIER_TDE); }
+static void t1_dma_cc1_en(void) { SET_BIT(TIM1->DIER, TIM_DIER_CC1DE); }
+static void t1_dma_cc1_di(void) { CLEAR_BIT(TIM1->DIER, TIM_DIER_CC1DE); }
+static void t1_dma_cc2_en(void) { SET_BIT(TIM1->DIER, TIM_DIER_CC2DE); }
+static void t1_dma_cc2_di(void) { CLEAR_BIT(TIM1->DIER, TIM_DIER_CC2DE); }
+static void t1_dma_cc3_en(void) { SET_BIT(TIM1->DIER, TIM_DIER_CC3DE); }
+static void t1_dma_cc3_di(void) { CLEAR_BIT(TIM1->DIER, TIM_DIER_CC3DE); }
+static void t1_dma_cc4_en(void) { SET_BIT(TIM1->DIER, TIM_DIER_CC4DE); }
+static void t1_dma_cc4_di(void) { CLEAR_BIT(TIM1->DIER, TIM_DIER_CC4DE); }
+
 static tim1_interrupt t1_int = {
 	.u_enable        = t1_interrupt_u_en,
 	.u_disable       = t1_interrupt_u_di,
@@ -228,7 +241,63 @@ static tim1_interrupt t1_int = {
 	.cc3_disable     = t1_interrupt_cc3_di,
 	.cc4_enable      = t1_interrupt_cc4_en,
 	.cc4_disable     = t1_interrupt_cc4_di,
+
+	.dma_u_enable    = t1_dma_u_en,
+	.dma_u_disable   = t1_dma_u_di,
+	.dma_t_enable    = t1_dma_t_en,
+	.dma_t_disable   = t1_dma_t_di,
+	.dma_cc1_enable  = t1_dma_cc1_en,
+	.dma_cc1_disable = t1_dma_cc1_di,
+	.dma_cc2_enable  = t1_dma_cc2_en,
+	.dma_cc2_disable = t1_dma_cc2_di,
+	.dma_cc3_enable  = t1_dma_cc3_en,
+	.dma_cc3_disable = t1_dma_cc3_di,
+	.dma_cc4_enable  = t1_dma_cc4_en,
+	.dma_cc4_disable = t1_dma_cc4_di,
 };
+
+/* --- Output Pin Gate Control --- */
+
+static void t1_output_ch1_en(void)   { SET_BIT(TIM1->CCER, TIM_CCER_CC1E); }
+static void t1_output_ch1_di(void)   { CLEAR_BIT(TIM1->CCER, TIM_CCER_CC1E); }
+static void t1_output_ch1n_en(void)  { SET_BIT(TIM1->CCER, TIM_CCER_CC1NE); }
+static void t1_output_ch1n_di(void)  { CLEAR_BIT(TIM1->CCER, TIM_CCER_CC1NE); }
+
+static void t1_output_ch2_en(void)   { SET_BIT(TIM1->CCER, TIM_CCER_CC2E); }
+static void t1_output_ch2_di(void)   { CLEAR_BIT(TIM1->CCER, TIM_CCER_CC2E); }
+static void t1_output_ch2n_en(void)  { SET_BIT(TIM1->CCER, TIM_CCER_CC2NE); }
+static void t1_output_ch2n_di(void)  { CLEAR_BIT(TIM1->CCER, TIM_CCER_CC2NE); }
+
+static void t1_output_ch3_en(void)   { SET_BIT(TIM1->CCER, TIM_CCER_CC3E); }
+static void t1_output_ch3_di(void)   { CLEAR_BIT(TIM1->CCER, TIM_CCER_CC3E); }
+static void t1_output_ch3n_en(void)  { SET_BIT(TIM1->CCER, TIM_CCER_CC3NE); }
+static void t1_output_ch3n_di(void)  { CLEAR_BIT(TIM1->CCER, TIM_CCER_CC3NE); }
+
+static void t1_output_ch4_en(void)   { SET_BIT(TIM1->CCER, TIM_CCER_CC4E); }
+static void t1_output_ch4_di(void)   { CLEAR_BIT(TIM1->CCER, TIM_CCER_CC4E); }
+
+static void t1_output_main_en(void)  { SET_BIT(TIM1->BDTR, TIM_BDTR_MOE); }
+static void t1_output_main_di(void)  { CLEAR_BIT(TIM1->BDTR, TIM_BDTR_MOE); }
+
+static tim1_output t1_out = {
+	.ch1_enable   = t1_output_ch1_en,
+	.ch1_disable  = t1_output_ch1_di,
+	.ch1n_enable  = t1_output_ch1n_en,
+	.ch1n_disable = t1_output_ch1n_di,
+	.ch2_enable   = t1_output_ch2_en,
+	.ch2_disable  = t1_output_ch2_di,
+	.ch2n_enable  = t1_output_ch2n_en,
+	.ch2n_disable = t1_output_ch2n_di,
+	.ch3_enable   = t1_output_ch3_en,
+	.ch3_disable  = t1_output_ch3_di,
+	.ch3n_enable  = t1_output_ch3n_en,
+	.ch3n_disable = t1_output_ch3n_di,
+	.ch4_enable   = t1_output_ch4_en,
+	.ch4_disable  = t1_output_ch4_di,
+	.main_enable  = t1_output_main_en,
+	.main_disable = t1_output_main_di,
+};
+
 
 static tim1_run t1_run = {
 	.init_by_ticks        = t1_init_by_ticks,
@@ -250,6 +319,7 @@ TIM1_Handle t1_instance = {
 	.reg   = TIM1,
 	.par = &t1_par,
 	.flag = &t1_int,
+	.output = &t1_out,
 	.run = &t1_run,
 };
 

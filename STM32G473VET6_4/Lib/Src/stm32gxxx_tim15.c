@@ -168,6 +168,28 @@ static tim15_interrupt t15_int = {
 	.cc2_disable= t15_interrupt_cc2_di,
 };
 
+static void t15_output_ch1_en(void)   { SET_BIT(TIM15->CCER, TIM_CCER_CC1E); }
+static void t15_output_ch1_di(void)   { CLEAR_BIT(TIM15->CCER, TIM_CCER_CC1E); }
+static void t15_output_ch1n_en(void)  { SET_BIT(TIM15->CCER, TIM_CCER_CC1NE); }
+static void t15_output_ch1n_di(void)  { CLEAR_BIT(TIM15->CCER, TIM_CCER_CC1NE); }
+
+static void t15_output_ch2_en(void)   { SET_BIT(TIM15->CCER, TIM_CCER_CC2E); }
+static void t15_output_ch2_di(void)   { CLEAR_BIT(TIM15->CCER, TIM_CCER_CC2E); }
+
+static void t15_output_main_en(void)  { SET_BIT(TIM15->BDTR, TIM_BDTR_MOE); }
+static void t15_output_main_di(void)  { CLEAR_BIT(TIM15->BDTR, TIM_BDTR_MOE); }
+
+static tim15_output t15_out = {
+	.ch1_enable   = t15_output_ch1_en,
+	.ch1_disable  = t15_output_ch1_di,
+	.ch1n_enable  = t15_output_ch1n_en,
+	.ch1n_disable = t15_output_ch1n_di,
+	.ch2_enable   = t15_output_ch2_en,
+	.ch2_disable  = t15_output_ch2_di,
+	.main_enable  = t15_output_main_en,
+	.main_disable = t15_output_main_di,
+};
+
 static tim15_run t15_run = {
 	.init_by_ticks        = t15_init_by_ticks,
 	.init_by_freq         = t15_init_by_freq,
@@ -188,6 +210,7 @@ static TIM15_Handle t15_instance = {
 	.reg = TIM15,
 	.par = &t15_par,
 	.flag = &t15_int,
+	.output = &t15_out,
 	.run = &t15_run,
 };
 

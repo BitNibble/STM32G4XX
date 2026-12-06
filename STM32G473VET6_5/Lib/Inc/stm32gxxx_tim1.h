@@ -46,7 +46,39 @@ typedef const struct {
 	void (*cc3_disable)(void);
 	void (*cc4_enable)(void);
 	void (*cc4_disable)(void);
+
+	void (*dma_u_enable)(void);
+	void (*dma_u_disable)(void);
+	void (*dma_t_enable)(void);
+	void (*dma_t_disable)(void);
+	void (*dma_cc1_enable)(void);
+	void (*dma_cc1_disable)(void);
+	void (*dma_cc2_enable)(void);
+	void (*dma_cc2_disable)(void);
+	void (*dma_cc3_enable)(void);
+	void (*dma_cc3_disable)(void);
+	void (*dma_cc4_enable)(void);
+	void (*dma_cc4_disable)(void);
 } tim1_interrupt;
+
+typedef const struct {
+	void (*ch1_enable)(void);
+	void (*ch1_disable)(void);
+	void (*ch1n_enable)(void);
+	void (*ch1n_disable)(void);
+	void (*ch2_enable)(void);
+	void (*ch2_disable)(void);
+	void (*ch2n_enable)(void);
+	void (*ch2n_disable)(void);
+	void (*ch3_enable)(void);
+	void (*ch3_disable)(void);
+	void (*ch3n_enable)(void);
+	void (*ch3n_disable)(void);
+	void (*ch4_enable)(void);
+	void (*ch4_disable)(void);
+	void (*main_enable)(void);
+	void (*main_disable)(void);
+} tim1_output;
 
 typedef const struct {
 	void (*init_by_ticks)(uint16_t prescaler, uint16_t autoreload);
@@ -68,6 +100,7 @@ typedef const struct {
 	TIM_TypeDef* reg;
 	tim1_parameter* par;
 	tim1_interrupt* flag;
+	tim1_output* output;
 	tim1_run* run;
 } TIM1_Handle;
 

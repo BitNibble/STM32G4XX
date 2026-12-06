@@ -48,6 +48,17 @@ typedef const struct {
 } tim4_interrupt;
 
 typedef const struct {
+	void (*ch1_enable)(void);
+	void (*ch1_disable)(void);
+	void (*ch2_enable)(void);
+	void (*ch2_disable)(void);
+	void (*ch3_enable)(void);
+	void (*ch3_disable)(void);
+	void (*ch4_enable)(void);
+	void (*ch4_disable)(void);
+} tim4_output;
+
+typedef const struct {
 	void (*init_by_ticks)(uint16_t prescaler, uint16_t autoreload);
 	void (*init_by_freq)(uint16_t prescaler, uint32_t target_freq_hz);
 	void (*init_freq)(uint32_t target_freq_hz);
@@ -65,6 +76,7 @@ typedef const struct {
 	TIM_TypeDef* reg;
 	tim4_parameter* par;
 	tim4_interrupt* flag;
+	tim4_output* output;
 	tim4_run* run;
 } TIM4_Handle;
 

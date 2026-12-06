@@ -49,6 +49,25 @@ typedef const struct {
 } tim8_interrupt;
 
 typedef const struct {
+	void (*ch1_enable)(void);
+	void (*ch1_disable)(void);
+	void (*ch1n_enable)(void);
+	void (*ch1n_disable)(void);
+	void (*ch2_enable)(void);
+	void (*ch2_disable)(void);
+	void (*ch2n_enable)(void);
+	void (*ch2n_disable)(void);
+	void (*ch3_enable)(void);
+	void (*ch3_disable)(void);
+	void (*ch3n_enable)(void);
+	void (*ch3n_disable)(void);
+	void (*ch4_enable)(void);
+	void (*ch4_disable)(void);
+	void (*main_enable)(void);
+	void (*main_disable)(void);
+} tim8_output;
+
+typedef const struct {
 	void (*init_by_ticks)(uint16_t prescaler, uint16_t autoreload);
 	void (*init_by_freq)(uint16_t prescaler, uint32_t target_freq_hz);
 	void (*init_freq)(uint32_t target_freq_hz);
@@ -68,6 +87,7 @@ typedef const struct {
 	TIM_TypeDef* reg;
 	tim8_parameter* par;
 	tim8_interrupt* flag;
+	tim8_output* output;
 	tim8_run* run;
 } TIM8_Handle;
 

@@ -148,6 +148,26 @@ static tim5_interrupt t5_int = {
 	.cc4_disable= t5_interrupt_cc4_di,
 };
 
+static void t5_output_ch1_en(void) { SET_BIT(TIM5->CCER, TIM_CCER_CC1E); }
+static void t5_output_ch1_di(void) { CLEAR_BIT(TIM5->CCER, TIM_CCER_CC1E); }
+static void t5_output_ch2_en(void) { SET_BIT(TIM5->CCER, TIM_CCER_CC2E); }
+static void t5_output_ch2_di(void) { CLEAR_BIT(TIM5->CCER, TIM_CCER_CC2E); }
+static void t5_output_ch3_en(void) { SET_BIT(TIM5->CCER, TIM_CCER_CC3E); }
+static void t5_output_ch3_di(void) { CLEAR_BIT(TIM5->CCER, TIM_CCER_CC3E); }
+static void t5_output_ch4_en(void) { SET_BIT(TIM5->CCER, TIM_CCER_CC4E); }
+static void t5_output_ch4_di(void) { CLEAR_BIT(TIM5->CCER, TIM_CCER_CC4E); }
+
+static tim5_output t5_out = {
+	.ch1_enable  = t5_output_ch1_en,
+	.ch1_disable = t5_output_ch1_di,
+	.ch2_enable  = t5_output_ch2_en,
+	.ch2_disable = t5_output_ch2_di,
+	.ch3_enable  = t5_output_ch3_en,
+	.ch3_disable = t5_output_ch3_di,
+	.ch4_enable  = t5_output_ch4_en,
+	.ch4_disable = t5_output_ch4_di,
+};
+
 static tim5_run t5_run = {
 	.init_by_ticks        = t5_init_by_ticks,
 	.init_by_freq         = t5_init_by_freq,
@@ -166,6 +186,7 @@ static TIM5_Handle t5_instance = {
 	.reg = TIM5,
 	.par = &t5_par,
 	.flag = &t5_int,
+	.output = &t5_out,
 	.run = &t5_run,
 };
 

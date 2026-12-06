@@ -145,6 +145,23 @@ static tim16_interrupt t16_int = {
 		.cc1_disable= t16_interrupt_cc1_di,
 };
 
+static void t16_output_ch1_en(void)   { SET_BIT(TIM16->CCER, TIM_CCER_CC1E); }
+static void t16_output_ch1_di(void)   { CLEAR_BIT(TIM16->CCER, TIM_CCER_CC1E); }
+static void t16_output_ch1n_en(void)  { SET_BIT(TIM16->CCER, TIM_CCER_CC1NE); }
+static void t16_output_ch1n_di(void)  { CLEAR_BIT(TIM16->CCER, TIM_CCER_CC1NE); }
+
+static void t16_output_main_en(void)  { SET_BIT(TIM16->BDTR, TIM_BDTR_MOE); }
+static void t16_output_main_di(void)  { CLEAR_BIT(TIM16->BDTR, TIM_BDTR_MOE); }
+
+static tim16_output t16_out = {
+	.ch1_enable   = t16_output_ch1_en,
+	.ch1_disable  = t16_output_ch1_di,
+	.ch1n_enable  = t16_output_ch1n_en,
+	.ch1n_disable = t16_output_ch1n_di,
+	.main_enable  = t16_output_main_en,
+	.main_disable = t16_output_main_di,
+};
+
 static tim16_run t16_run = {
 	.init_by_ticks        = t16_init_by_ticks,
 	.init_by_freq         = t16_init_by_freq,
@@ -165,6 +182,7 @@ static TIM16_Handle t16_instance = {
 	.reg = TIM16,
 	.par = &t16_par,
 	.flag = &t16_int,
+	.output = &t16_out,
 	.run = &t16_run,
 };
 

@@ -184,6 +184,46 @@ static tim20_interrupt t20_int = {
 	.cc4_disable= t20_interrupt_cc4_di,
 };
 
+static void t20_output_ch1_en(void)   { SET_BIT(TIM20->CCER, TIM_CCER_CC1E); }
+static void t20_output_ch1_di(void)   { CLEAR_BIT(TIM20->CCER, TIM_CCER_CC1E); }
+static void t20_output_ch1n_en(void)  { SET_BIT(TIM20->CCER, TIM_CCER_CC1NE); }
+static void t20_output_ch1n_di(void)  { CLEAR_BIT(TIM20->CCER, TIM_CCER_CC1NE); }
+
+static void t20_output_ch2_en(void)   { SET_BIT(TIM20->CCER, TIM_CCER_CC2E); }
+static void t20_output_ch2_di(void)   { CLEAR_BIT(TIM20->CCER, TIM_CCER_CC2E); }
+static void t20_output_ch2n_en(void)  { SET_BIT(TIM20->CCER, TIM_CCER_CC2NE); }
+static void t20_output_ch2n_di(void)  { CLEAR_BIT(TIM20->CCER, TIM_CCER_CC2NE); }
+
+static void t20_output_ch3_en(void)   { SET_BIT(TIM20->CCER, TIM_CCER_CC3E); }
+static void t20_output_ch3_di(void)   { CLEAR_BIT(TIM20->CCER, TIM_CCER_CC3E); }
+static void t20_output_ch3n_en(void)  { SET_BIT(TIM20->CCER, TIM_CCER_CC3NE); }
+static void t20_output_ch3n_di(void)  { CLEAR_BIT(TIM20->CCER, TIM_CCER_CC3NE); }
+
+static void t20_output_ch4_en(void)   { SET_BIT(TIM20->CCER, TIM_CCER_CC4E); }
+static void t20_output_ch4_di(void)   { CLEAR_BIT(TIM20->CCER, TIM_CCER_CC4E); }
+
+static void t20_output_main_en(void)  { SET_BIT(TIM20->BDTR, TIM_BDTR_MOE); }
+static void t20_output_main_di(void)  { CLEAR_BIT(TIM20->BDTR, TIM_BDTR_MOE); }
+
+static tim20_output t20_out = {
+	.ch1_enable   = t20_output_ch1_en,
+	.ch1_disable  = t20_output_ch1_di,
+	.ch1n_enable  = t20_output_ch1n_en,
+	.ch1n_disable = t20_output_ch1n_di,
+	.ch2_enable   = t20_output_ch2_en,
+	.ch2_disable  = t20_output_ch2_di,
+	.ch2n_enable  = t20_output_ch2n_en,
+	.ch2n_disable = t20_output_ch2n_di,
+	.ch3_enable   = t20_output_ch3_en,
+	.ch3_disable  = t20_output_ch3_di,
+	.ch3n_enable  = t20_output_ch3n_en,
+	.ch3n_disable = t20_output_ch3n_di,
+	.ch4_enable   = t20_output_ch4_en,
+	.ch4_disable  = t20_output_ch4_di,
+	.main_enable  = t20_output_main_en,
+	.main_disable = t20_output_main_di,
+};
+
 static tim20_run t20_run = {
 	.init_by_ticks        = t20_init_by_ticks,
 	.init_by_freq         = t20_init_by_freq,
@@ -204,6 +244,7 @@ static TIM20_Handle t20_instance = {
 	.reg = TIM20,
 	.par = &t20_par,
 	.flag = &t20_int,
+	.output = &t20_out,
 	.run = &t20_run,
 };
 

@@ -184,6 +184,48 @@ static tim8_interrupt t8_int = {
 	.cc4_disable= t8_interrupt_cc4_di,
 };
 
+/* --- Output Pin Gate Control --- */
+
+static void t8_output_ch1_en(void)   { SET_BIT(TIM8->CCER, TIM_CCER_CC1E); }
+static void t8_output_ch1_di(void)   { CLEAR_BIT(TIM8->CCER, TIM_CCER_CC1E); }
+static void t8_output_ch1n_en(void)  { SET_BIT(TIM8->CCER, TIM_CCER_CC1NE); }
+static void t8_output_ch1n_di(void)  { CLEAR_BIT(TIM8->CCER, TIM_CCER_CC1NE); }
+
+static void t8_output_ch2_en(void)   { SET_BIT(TIM8->CCER, TIM_CCER_CC2E); }
+static void t8_output_ch2_di(void)   { CLEAR_BIT(TIM8->CCER, TIM_CCER_CC2E); }
+static void t8_output_ch2n_en(void)  { SET_BIT(TIM8->CCER, TIM_CCER_CC2NE); }
+static void t8_output_ch2n_di(void)  { CLEAR_BIT(TIM8->CCER, TIM_CCER_CC2NE); }
+
+static void t8_output_ch3_en(void)   { SET_BIT(TIM8->CCER, TIM_CCER_CC3E); }
+static void t8_output_ch3_di(void)   { CLEAR_BIT(TIM8->CCER, TIM_CCER_CC3E); }
+static void t8_output_ch3n_en(void)  { SET_BIT(TIM8->CCER, TIM_CCER_CC3NE); }
+static void t8_output_ch3n_di(void)  { CLEAR_BIT(TIM8->CCER, TIM_CCER_CC3NE); }
+
+static void t8_output_ch4_en(void)   { SET_BIT(TIM8->CCER, TIM_CCER_CC4E); }
+static void t8_output_ch4_di(void)   { CLEAR_BIT(TIM8->CCER, TIM_CCER_CC4E); }
+
+static void t8_output_main_en(void)  { SET_BIT(TIM8->BDTR, TIM_BDTR_MOE); }
+static void t8_output_main_di(void)  { CLEAR_BIT(TIM8->BDTR, TIM_BDTR_MOE); }
+
+static tim8_output t8_out = {
+	.ch1_enable   = t8_output_ch1_en,
+	.ch1_disable  = t8_output_ch1_di,
+	.ch1n_enable  = t8_output_ch1n_en,
+	.ch1n_disable = t8_output_ch1n_di,
+	.ch2_enable   = t8_output_ch2_en,
+	.ch2_disable  = t8_output_ch2_di,
+	.ch2n_enable  = t8_output_ch2n_en,
+	.ch2n_disable = t8_output_ch2n_di,
+	.ch3_enable   = t8_output_ch3_en,
+	.ch3_disable  = t8_output_ch3_di,
+	.ch3n_enable  = t8_output_ch3n_en,
+	.ch3n_disable = t8_output_ch3n_di,
+	.ch4_enable   = t8_output_ch4_en,
+	.ch4_disable  = t8_output_ch4_di,
+	.main_enable  = t8_output_main_en,
+	.main_disable = t8_output_main_di,
+};
+
 static tim8_run t8_run = {
 	.init_by_ticks        = t8_init_by_ticks,
 	.init_by_freq         = t8_init_by_freq,
@@ -204,6 +246,7 @@ static TIM8_Handle t8_instance = {
 	.reg = TIM8,
 	.par = &t8_par,
 	.flag = &t8_int,
+	.output = &t8_out,
 	.run = &t8_run,
 };
 
