@@ -224,16 +224,7 @@ static void RTC_clock_disable(void) {
     RTC_Write_disable();
 }
 
-static void RTC_nvic_config(uint8_t config) {
-    switch(config) {
-        case RTC_ENABLE_WAKEUP:  NVIC_EnableIRQ(RTC_WKUP_IRQn);   break;
-        case RTC_ENABLE_ALARM:   NVIC_EnableIRQ(RTC_Alarm_IRQn);  break;
-        case RTC_DISABLE_WAKEUP: NVIC_DisableIRQ(RTC_WKUP_IRQn);  break;
-        case RTC_DISABLE_ALARM:  NVIC_DisableIRQ(RTC_Alarm_IRQn); break;
-    }
-}
-
-static void RTC_irq_enable(uint8_t type) {
+static void RTC_irq_enable(RTC_IRQ_config type) {
     RTC_Write_enable();
     RTC_Reg_unlock();
     switch (type) {
@@ -245,7 +236,7 @@ static void RTC_irq_enable(uint8_t type) {
     RTC_Write_disable();
 }
 
-static void RTC_irq_disable(uint8_t type) {
+static void RTC_irq_disable(RTC_IRQ_config type) {
     RTC_Write_enable();
     RTC_Reg_unlock();
     switch (type) {
@@ -349,9 +340,8 @@ static RTC_run run_setup = {
 	.enable = RTC_clock_enable,
 	.disable = RTC_clock_disable,
 	.init = RTC_inic,
-	.nvic = RTC_nvic_config,
-	.irq_enable = RTC_irq_enable,
-	.irq_disable = RTC_irq_disable,
+	.flag_enable = RTC_irq_enable,
+	.flag_disable = RTC_irq_disable,
 };
 
 /*** RTC HANDLER ***/

@@ -21,13 +21,6 @@ Date:     08/06/2026
 
 /*** RTC Interrupt Enum ***/
 typedef enum {
-    RTC_ENABLE_WAKEUP  = 0b01,
-    RTC_ENABLE_ALARM   = 0b10,
-    RTC_DISABLE_WAKEUP = 0b101,
-    RTC_DISABLE_ALARM  = 0b110
-} RTC_NVIC_config;
-
-typedef enum {
 	RTC_IRQ_ALARM = 0,
 	RTC_IRQ_WAKEUP,
 	RTC_IRQ_TAMPER,
@@ -69,9 +62,8 @@ typedef const struct {
 	void (*enable)(void);
 	void (*disable)(void);
 	void (*init)(void);
-	void (*nvic)(uint8_t config);
-	void (*irq_enable)(uint8_t type);
-	void (*irq_disable)(uint8_t type);
+	void (*flag_enable)(RTC_IRQ_config type);
+	void (*flag_disable)(RTC_IRQ_config type);
 } RTC_run;
 
 /*** RTC HANDLER ***/
