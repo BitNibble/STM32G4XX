@@ -28,17 +28,19 @@ typedef struct {
 	uint16_t prescaler;
 	uint16_t autoreload;
 	uint16_t repetition;
-} tim17_par;
+} tim17_parameter;
+
+typedef const struct {
+	void (*u_enable)(void);
+	void (*u_disable)(void);
+	void (*cc1_enable)(void);
+	void (*cc1_disable)(void);
+} tim17_interrupt;
 
 typedef const struct {
 	void (*init_by_ticks)(uint16_t prescaler, uint16_t autoreload);
 	void (*init_by_freq)(uint16_t prescaler, uint32_t target_freq_hz);
 	void (*init_freq)(uint32_t target_freq_hz);
-
-	void (*interrupt_u_enable)(void);
-	void (*interrupt_u_disable)(void);
-	void (*interrupt_cc1_enable)(void);
-	void (*interrupt_cc1_disable)(void);
 
 	void (*start)(void);
 	void (*stop)(void);
@@ -53,7 +55,8 @@ typedef const struct {
 
 typedef const struct {
 	TIM_TypeDef* reg;
-	tim17_par* par;
+	tim17_parameter* par;
+	tim17_interrupt* flag;
 	tim17_run* run;
 } TIM17_Handle;
 

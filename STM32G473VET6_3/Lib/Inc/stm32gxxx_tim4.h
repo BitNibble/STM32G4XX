@@ -30,25 +30,27 @@ typedef enum {
 typedef struct {
 	uint16_t prescaler;
 	uint16_t autoreload;
-} tim4_par;
+} tim4_parameter;
+
+typedef const struct {
+	void (*u_enable)(void);
+	void (*u_disable)(void);
+	void (*t_enable)(void);
+	void (*t_disable)(void);
+	void (*cc1_enable)(void);
+	void (*cc1_disable)(void);
+	void (*cc2_enable)(void);
+	void (*cc2_disable)(void);
+	void (*cc3_enable)(void);
+	void (*cc3_disable)(void);
+	void (*cc4_enable)(void);
+	void (*cc4_disable)(void);
+} tim4_interrupt;
 
 typedef const struct {
 	void (*init_by_ticks)(uint16_t prescaler, uint16_t autoreload);
 	void (*init_by_freq)(uint16_t prescaler, uint32_t target_freq_hz);
 	void (*init_freq)(uint32_t target_freq_hz);
-
-	void (*interrupt_u_enable)(void);
-	void (*interrupt_u_disable)(void);
-	void (*interrupt_t_enable)(void);
-	void (*interrupt_t_disable)(void);
-	void (*interrupt_cc1_enable)(void);
-	void (*interrupt_cc1_disable)(void);
-	void (*interrupt_cc2_enable)(void);
-	void (*interrupt_cc2_disable)(void);
-	void (*interrupt_cc3_enable)(void);
-	void (*interrupt_cc3_disable)(void);
-	void (*interrupt_cc4_enable)(void);
-	void (*interrupt_cc4_disable)(void);
 
 	void (*start)(void);
 	void (*stop)(void);
@@ -61,7 +63,8 @@ typedef const struct {
 
 typedef const struct {
 	TIM_TypeDef* reg;
-	tim4_par* par;
+	tim4_parameter* par;
+	tim4_interrupt* flag;
 	tim4_run* run;
 } TIM4_Handle;
 

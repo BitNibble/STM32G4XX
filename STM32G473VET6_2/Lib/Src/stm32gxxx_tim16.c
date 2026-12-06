@@ -6,7 +6,7 @@ Date:     22112026
 **********************************************************************/
 #include "stm32gxxx_tim16.h"
 
-static tim16_par t16_par = {
+static tim16_parameter t16_par = {
 	.prescaler  = 119U,
 	.autoreload = 19999U,
 	.repetition = 0U
@@ -138,16 +138,21 @@ static uint16_t t16_get_capture(tim16_ch_t ch) {
     return (ch == TIM16_CH1) ? (uint16_t)TIM16->CCR1 : 0U;
 }
 
+static tim16_interrupt t16_int = {
+		.u_enable   = t16_interrupt_u_en,
+		.u_disable  = t16_interrupt_u_di,
+		.cc1_enable = t16_interrupt_cc1_en,
+		.cc1_disable= t16_interrupt_cc1_di,
+};
+
 static tim16_run t16_run = {
 	.init_by_ticks        = t16_init_by_ticks,
 	.init_by_freq         = t16_init_by_freq,
 	.init_freq            = t16_init_freq,
-	.interrupt_u_enable   = t16_interrupt_u_en,
-	.interrupt_u_disable  = t16_interrupt_u_di,
-	.interrupt_cc1_enable = t16_interrupt_cc1_en,
-	.interrupt_cc1_disable= t16_interrupt_cc1_di,
+
 	.start                = t16_start,
 	.stop                 = t16_stop,
+
 	.config_pwm           = t16_config_pwm,
 	.enable_complementary = t16_enable_complementary,
 	.config_deadtime      = t16_config_deadtime,
@@ -159,6 +164,7 @@ static tim16_run t16_run = {
 static TIM16_Handle t16_instance = {
 	.reg = TIM16,
 	.par = &t16_par,
+	.flag = &t16_int,
 	.run = &t16_run,
 };
 

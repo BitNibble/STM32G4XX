@@ -6,7 +6,7 @@ Date:     22112026
 **********************************************************************/
 #include "stm32gxxx_tim5.h"
 
-static tim5_par t5_par = {
+static tim5_parameter t5_par = {
 	.prescaler  = 119U,
 	.autoreload = 19999U
 };
@@ -133,24 +133,29 @@ static uint32_t t5_get_capture(tim5_ch_t ch) {
     }
 }
 
+static tim5_interrupt t5_int = {
+	.u_enable   = t5_interrupt_u_en,
+	.u_disable  = t5_interrupt_u_di,
+	.t_enable   = t5_interrupt_t_en,
+	.t_disable  = t5_interrupt_t_di,
+	.cc1_enable = t5_interrupt_cc1_en,
+	.cc1_disable= t5_interrupt_cc1_di,
+	.cc2_enable = t5_interrupt_cc2_en,
+	.cc2_disable= t5_interrupt_cc2_di,
+	.cc3_enable = t5_interrupt_cc3_en,
+	.cc3_disable= t5_interrupt_cc3_di,
+	.cc4_enable = t5_interrupt_cc4_en,
+	.cc4_disable= t5_interrupt_cc4_di,
+};
+
 static tim5_run t5_run = {
 	.init_by_ticks        = t5_init_by_ticks,
 	.init_by_freq         = t5_init_by_freq,
 	.init_freq            = t5_init_freq,
-	.interrupt_u_enable   = t5_interrupt_u_en,
-	.interrupt_u_disable  = t5_interrupt_u_di,
-	.interrupt_t_enable   = t5_interrupt_t_en,
-	.interrupt_t_disable  = t5_interrupt_t_di,
-	.interrupt_cc1_enable = t5_interrupt_cc1_en,
-	.interrupt_cc1_disable= t5_interrupt_cc1_di,
-	.interrupt_cc2_enable = t5_interrupt_cc2_en,
-	.interrupt_cc2_disable= t5_interrupt_cc2_di,
-	.interrupt_cc3_enable = t5_interrupt_cc3_en,
-	.interrupt_cc3_disable= t5_interrupt_cc3_di,
-	.interrupt_cc4_enable = t5_interrupt_cc4_en,
-	.interrupt_cc4_disable= t5_interrupt_cc4_di,
+
 	.start                = t5_start,
 	.stop                 = t5_stop,
+
 	.config_pwm           = t5_config_pwm,
 	.set_pulse            = t5_set_pulse,
 	.config_capture       = t5_config_capture,
@@ -160,6 +165,7 @@ static tim5_run t5_run = {
 static TIM5_Handle t5_instance = {
 	.reg = TIM5,
 	.par = &t5_par,
+	.flag = &t5_int,
 	.run = &t5_run,
 };
 

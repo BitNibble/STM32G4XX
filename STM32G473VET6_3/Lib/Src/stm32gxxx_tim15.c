@@ -6,7 +6,7 @@ Date:     22112026
 **********************************************************************/
 #include "stm32gxxx_tim15.h"
 
-static tim15_par t15_par = {
+static tim15_parameter t15_par = {
 	.prescaler  = 119U,
 	.autoreload = 19999U,
 	.repetition = 0U
@@ -157,20 +157,25 @@ static uint16_t t15_get_capture(tim15_ch_t ch) {
     }
 }
 
+static tim15_interrupt t15_int = {
+	.u_enable   = t15_interrupt_u_en,
+	.u_disable  = t15_interrupt_u_di,
+	.t_enable   = t15_interrupt_t_en,
+	.t_disable  = t15_interrupt_t_di,
+	.cc1_enable = t15_interrupt_cc1_en,
+	.cc1_disable= t15_interrupt_cc1_di,
+	.cc2_enable = t15_interrupt_cc2_en,
+	.cc2_disable= t15_interrupt_cc2_di,
+};
+
 static tim15_run t15_run = {
 	.init_by_ticks        = t15_init_by_ticks,
 	.init_by_freq         = t15_init_by_freq,
 	.init_freq            = t15_init_freq,
-	.interrupt_u_enable   = t15_interrupt_u_en,
-	.interrupt_u_disable  = t15_interrupt_u_di,
-	.interrupt_t_enable   = t15_interrupt_t_en,
-	.interrupt_t_disable  = t15_interrupt_t_di,
-	.interrupt_cc1_enable = t15_interrupt_cc1_en,
-	.interrupt_cc1_disable= t15_interrupt_cc1_di,
-	.interrupt_cc2_enable = t15_interrupt_cc2_en,
-	.interrupt_cc2_disable= t15_interrupt_cc2_di,
+
 	.start                = t15_start,
 	.stop                 = t15_stop,
+
 	.config_pwm           = t15_config_pwm,
 	.enable_complementary = t15_enable_complementary,
 	.config_deadtime      = t15_config_deadtime,
@@ -182,6 +187,7 @@ static tim15_run t15_run = {
 static TIM15_Handle t15_instance = {
 	.reg = TIM15,
 	.par = &t15_par,
+	.flag = &t15_int,
 	.run = &t15_run,
 };
 

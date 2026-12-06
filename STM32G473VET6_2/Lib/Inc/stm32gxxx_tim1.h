@@ -33,7 +33,7 @@ typedef struct {
 	uint16_t repetition;
 } tim1_parameter;
 
-typedef struct {
+typedef const struct {
 	void (*u_enable)(void);
 	void (*u_disable)(void);
 	void (*t_enable)(void);

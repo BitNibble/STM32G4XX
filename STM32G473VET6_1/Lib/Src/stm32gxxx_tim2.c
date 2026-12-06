@@ -6,7 +6,7 @@ Date:     22112026
 **********************************************************************/
 #include "stm32gxxx_tim2.h"
 
-static tim2_par t2_par = {
+static tim2_parameter t2_par = {
 	.prescaler  = 119U,
 	.autoreload = 19999U
 };
@@ -133,24 +133,29 @@ static uint32_t t2_get_capture(tim2_ch_t ch) {
     }
 }
 
+static tim2_interrupt t2_int = {
+	.u_enable   = t2_interrupt_u_en,
+	.u_disable  = t2_interrupt_u_di,
+	.t_enable   = t2_interrupt_t_en,
+	.t_disable  = t2_interrupt_t_di,
+	.cc1_enable = t2_interrupt_cc1_en,
+	.cc1_disable= t2_interrupt_cc1_di,
+	.cc2_enable = t2_interrupt_cc2_en,
+	.cc2_disable= t2_interrupt_cc2_di,
+	.cc3_enable = t2_interrupt_cc3_en,
+	.cc3_disable= t2_interrupt_cc3_di,
+	.cc4_enable = t2_interrupt_cc4_en,
+	.cc4_disable= t2_interrupt_cc4_di,
+};
+
 static tim2_run t2_run = {
 	.init_by_ticks        = t2_init_by_ticks,
 	.init_by_freq         = t2_init_by_freq,
 	.init_freq            = t2_init_freq,
-	.interrupt_u_enable   = t2_interrupt_u_en,
-	.interrupt_u_disable  = t2_interrupt_u_di,
-	.interrupt_t_enable   = t2_interrupt_t_en,
-	.interrupt_t_disable  = t2_interrupt_t_di,
-	.interrupt_cc1_enable = t2_interrupt_cc1_en,
-	.interrupt_cc1_disable= t2_interrupt_cc1_di,
-	.interrupt_cc2_enable = t2_interrupt_cc2_en,
-	.interrupt_cc2_disable= t2_interrupt_cc2_di,
-	.interrupt_cc3_enable = t2_interrupt_cc3_en,
-	.interrupt_cc3_disable= t2_interrupt_cc3_di,
-	.interrupt_cc4_enable = t2_interrupt_cc4_en,
-	.interrupt_cc4_disable= t2_interrupt_cc4_di,
+
 	.start                = t2_start,
 	.stop                 = t2_stop,
+
 	.config_pwm           = t2_config_pwm,
 	.set_pulse            = t2_set_pulse,
 	.config_capture       = t2_config_capture,
@@ -160,6 +165,7 @@ static tim2_run t2_run = {
 static TIM2_Handle t2_instance = {
 	.reg = TIM2,
 	.par = &t2_par,
+	.flag = &t2_int,
 	.run = &t2_run,
 };
 

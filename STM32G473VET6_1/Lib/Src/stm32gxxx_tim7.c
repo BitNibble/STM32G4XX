@@ -6,7 +6,7 @@ Date:     22112026
 **********************************************************************/
 #include "stm32gxxx_tim7.h"
 
-static tim7_par t7_par = {
+static tim7_parameter t7_par = {
 	.prescaler  = 119U,
 	.autoreload = 19999U
 };
@@ -73,12 +73,16 @@ static void t7_interrupt_u_di(void)  { CLEAR_BIT(TIM7->DIER, TIM_DIER_UIE); }
 static void t7_start(void)           { SET_BIT(TIM7->CR1, TIM_CR1_CEN); }
 static void t7_stop(void)            { CLEAR_BIT(TIM7->CR1, TIM_CR1_CEN); }
 
+static tim7_interrupt t7_int = {
+	.u_enable  = t7_interrupt_u_en,
+	.u_disable = t7_interrupt_u_di,
+};
+
 static tim7_run t7_run = {
 	.init_by_ticks       = t7_init_by_ticks,
 	.init_by_freq        = t7_init_by_freq,
 	.init_freq           = t7_init_freq,
-	.interrupt_u_enable  = t7_interrupt_u_en,
-	.interrupt_u_disable = t7_interrupt_u_di,
+
 	.start               = t7_start,
 	.stop                = t7_stop
 };
@@ -86,6 +90,7 @@ static tim7_run t7_run = {
 static TIM7_Handle t7_instance = {
 	.reg = TIM7,
 	.par = &t7_par,
+	.flag = &t7_int,
 	.run = &t7_run,
 };
 

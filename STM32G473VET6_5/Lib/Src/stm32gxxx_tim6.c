@@ -6,7 +6,7 @@ Date:     22112026
 **********************************************************************/
 #include "stm32gxxx_tim6.h"
 
-static tim6_par t6_par = {
+static tim6_parameter t6_par = {
 	.prescaler  = 119U,
 	.autoreload = 19999U
 };
@@ -73,12 +73,16 @@ static void t6_interrupt_u_di(void)  { CLEAR_BIT(TIM6->DIER, TIM_DIER_UIE); }
 static void t6_start(void)           { SET_BIT(TIM6->CR1, TIM_CR1_CEN); }
 static void t6_stop(void)            { CLEAR_BIT(TIM6->CR1, TIM_CR1_CEN); }
 
+static tim6_interrupt t6_int = {
+	.u_enable  = t6_interrupt_u_en,
+	.u_disable = t6_interrupt_u_di,
+};
+
 static tim6_run t6_run = {
 	.init_by_ticks       = t6_init_by_ticks,
 	.init_by_freq        = t6_init_by_freq,
 	.init_freq           = t6_init_freq,
-	.interrupt_u_enable  = t6_interrupt_u_en,
-	.interrupt_u_disable = t6_interrupt_u_di,
+
 	.start               = t6_start,
 	.stop                = t6_stop
 };
@@ -86,6 +90,7 @@ static tim6_run t6_run = {
 static TIM6_Handle t6_instance = {
 	.reg = TIM6,
 	.par = &t6_par,
+	.flag = &t6_int,
 	.run = &t6_run,
 };
 

@@ -58,11 +58,11 @@ void tim8_blink_setup(void)
     tim8()->reg->CR1 |= TIM_CR1_ARPE;
 
     //tim1()->run->nvic_u_enable(2);
-    tim8()->run->interrupt_u_enable();
+    tim8()->flag->u_enable();
     dev()->enable_irq(TIM8_UP_IRQn);
 
     //tim1()->run->nvic_cc1_enable(2);
-    tim8()->run->interrupt_cc1_enable();
+    tim8()->flag->cc1_enable();
     dev()->enable_irq(TIM8_CC_IRQn);
 
     tim8()->run->start();

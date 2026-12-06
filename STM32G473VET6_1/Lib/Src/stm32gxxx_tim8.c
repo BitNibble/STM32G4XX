@@ -6,7 +6,7 @@ Date:     22112026
 **********************************************************************/
 #include "stm32gxxx_tim8.h"
 
-static tim8_par t8_par = {
+static tim8_parameter t8_par = {
 	.prescaler  = 119U,
 	.autoreload = 19999U,
 	.repetition = 0U
@@ -169,24 +169,29 @@ static uint16_t t8_get_capture(tim8_ch_t ch) {
     }
 }
 
+static tim8_interrupt t8_int = {
+	.u_enable   = t8_interrupt_u_en,
+	.u_disable  = t8_interrupt_u_di,
+	.t_enable   = t8_interrupt_t_en,
+	.t_disable  = t8_interrupt_t_di,
+	.cc1_enable = t8_interrupt_cc1_en,
+	.cc1_disable= t8_interrupt_cc1_di,
+	.cc2_enable = t8_interrupt_cc2_en,
+	.cc2_disable= t8_interrupt_cc2_di,
+	.cc3_enable = t8_interrupt_cc3_en,
+	.cc3_disable= t8_interrupt_cc3_di,
+	.cc4_enable = t8_interrupt_cc4_en,
+	.cc4_disable= t8_interrupt_cc4_di,
+};
+
 static tim8_run t8_run = {
 	.init_by_ticks        = t8_init_by_ticks,
 	.init_by_freq         = t8_init_by_freq,
 	.init_freq            = t8_init_freq,
-	.interrupt_u_enable   = t8_interrupt_u_en,
-	.interrupt_u_disable  = t8_interrupt_u_di,
-	.interrupt_t_enable   = t8_interrupt_t_en,
-	.interrupt_t_disable  = t8_interrupt_t_di,
-	.interrupt_cc1_enable = t8_interrupt_cc1_en,
-	.interrupt_cc1_disable= t8_interrupt_cc1_di,
-	.interrupt_cc2_enable = t8_interrupt_cc2_en,
-	.interrupt_cc2_disable= t8_interrupt_cc2_di,
-	.interrupt_cc3_enable = t8_interrupt_cc3_en,
-	.interrupt_cc3_disable= t8_interrupt_cc3_di,
-	.interrupt_cc4_enable = t8_interrupt_cc4_en,
-	.interrupt_cc4_disable= t8_interrupt_cc4_di,
+
 	.start                = t8_start,
 	.stop                 = t8_stop,
+
 	.config_pwm           = t8_config_pwm,
 	.enable_complementary = t8_enable_complementary,
 	.config_deadtime      = t8_config_deadtime,
@@ -198,6 +203,7 @@ static tim8_run t8_run = {
 static TIM8_Handle t8_instance = {
 	.reg = TIM8,
 	.par = &t8_par,
+	.flag = &t8_int,
 	.run = &t8_run,
 };
 

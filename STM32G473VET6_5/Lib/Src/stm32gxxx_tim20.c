@@ -6,7 +6,7 @@ Date:     22112026
 **********************************************************************/
 #include "stm32gxxx_tim20.h"
 
-static tim20_par t20_par = {
+static tim20_parameter t20_par = {
 	.prescaler  = 119U,
 	.autoreload = 19999U,
 	.repetition = 0U
@@ -169,24 +169,29 @@ static uint16_t t20_get_capture(tim20_ch_t ch) {
     }
 }
 
+static tim20_interrupt t20_int = {
+	.u_enable   = t20_interrupt_u_en,
+	.u_disable  = t20_interrupt_u_di,
+	.t_enable   = t20_interrupt_t_en,
+	.t_disable  = t20_interrupt_t_di,
+	.cc1_enable = t20_interrupt_cc1_en,
+	.cc1_disable= t20_interrupt_cc1_di,
+	.cc2_enable = t20_interrupt_cc2_en,
+	.cc2_disable= t20_interrupt_cc2_di,
+	.cc3_enable = t20_interrupt_cc3_en,
+	.cc3_disable= t20_interrupt_cc3_di,
+	.cc4_enable = t20_interrupt_cc4_en,
+	.cc4_disable= t20_interrupt_cc4_di,
+};
+
 static tim20_run t20_run = {
 	.init_by_ticks        = t20_init_by_ticks,
 	.init_by_freq         = t20_init_by_freq,
 	.init_freq            = t20_init_freq,
-	.interrupt_u_enable   = t20_interrupt_u_en,
-	.interrupt_u_disable  = t20_interrupt_u_di,
-	.interrupt_t_enable   = t20_interrupt_t_en,
-	.interrupt_t_disable  = t20_interrupt_t_di,
-	.interrupt_cc1_enable = t20_interrupt_cc1_en,
-	.interrupt_cc1_disable= t20_interrupt_cc1_di,
-	.interrupt_cc2_enable = t20_interrupt_cc2_en,
-	.interrupt_cc2_disable= t20_interrupt_cc2_di,
-	.interrupt_cc3_enable = t20_interrupt_cc3_en,
-	.interrupt_cc3_disable= t20_interrupt_cc3_di,
-	.interrupt_cc4_enable = t20_interrupt_cc4_en,
-	.interrupt_cc4_disable= t20_interrupt_cc4_di,
+
 	.start                = t20_start,
 	.stop                 = t20_stop,
+
 	.config_pwm           = t20_config_pwm,
 	.enable_complementary = t20_enable_complementary,
 	.config_deadtime      = t20_config_deadtime,
@@ -198,6 +203,7 @@ static tim20_run t20_run = {
 static TIM20_Handle t20_instance = {
 	.reg = TIM20,
 	.par = &t20_par,
+	.flag = &t20_int,
 	.run = &t20_run,
 };
 
