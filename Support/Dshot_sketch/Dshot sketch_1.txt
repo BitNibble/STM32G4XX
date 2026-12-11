@@ -1,0 +1,45 @@
+#include "stm32g4xx.h"
+
+#define DSHOT_ARR       282U  // 170MHz / 600kHz = 283.33 -> ARR = 282
+#define DSHOT_BIT_1     212U  // ~75% of 283
+#define DSHOT_BIT_0     106U  // ~37.5% of 283
+#define DSHOT_DMA_LEN   18U   // 16 bits + 2 zero-padding cycles to pull line LOW
+
+static uint32_t dshot_dma_buf[DSHOT_DMA_LEN]; // 32-bit for TIM2, or uint16_t for TIM1/3/4
+
+// 1. Pack 11-bit throttle (0-2047) + telemetry bit + 4-bit XOR checksum
+static uint16_t dshot_prepare_packet(uint16_t throttle, uint8_t telemetry) {
+    uint16_t packet = (throttle << 1) | (telemetry ? 1U : 0U);
+    
+    // Compute 4-bit XOR checksum across the three nibbles
+    uint16_t csum = 0;
+    uint16_t csum_data = packet;
+    for (uint8_t i = 0; i < 3; i++) {
+        csum ^= csum_data;
+        csum_data >>= 4;
+    }
+    return (packet << 4) | (csum & 0x0FU);
+}
+
+// 2. Fill DMA buffer and trigger single-shot transfer
+void dshot_write(uint16_t throttle, uint8_t telemetry) {
+    // Wait if previous DMA transfer is still active
+    if (DMA1_Channel1->CCR & DMA_CCR_EN) return;
+
+    uint16_t packet = dshot_prepare_packet(throttle, telemetry);
+
+    // MSB first (bit 15 down to bit 0)
+    for (uint8_t i = 0; i < 16; i++) {
+        dshot_dma_buf[i] = (packet & 0x8000U) ? DSHOT_BIT_1 : DSHOT_BIT_0;
+        packet <<= 1;
+    }
+    dshot_dma_buf[16] = 0; // Guarantee line drops LOW at end of frame
+    dshot_dma_buf[17] = 0;
+
+    // Reload DMA count & re-enable (assuming CPAR/CMAR already initialized)
+    DMA1_Channel1->CNDTR = DSHOT_DMA_LEN;
+    TIM3->EGR = TIM_EGR_UG;             // Force update event to preload cleanly
+    TIM3->DIER |= TIM_DIER_UDE;         // Enable Timer Update DMA request
+    DMA1_Channel1->CCR |= DMA_CCR_EN;   // Start DMA
+}
+

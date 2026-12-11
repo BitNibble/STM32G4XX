@@ -1,0 +1,71 @@
+#include <stdint.h>
+#include <stdbool.h>
+
+#define DSHOT_ARR       282U  // 170MHz / 600kHz = 283 ticks (0..282)
+#define DSHOT_BIT_1     212U  // ~75% duty cycle
+#define DSHOT_BIT_0     106U  // ~37.5% duty cycle
+#define DSHOT_THRESHOLD 159U  // Midpoint between BIT_0 and BIT_1 for decoding
+#define DSHOT_DMA_LEN   18U   // 16 data bits + 2 zero-padding cycles
+
+// Helper: Calculate 4-bit XOR checksum from the 12-bit payload
+static uint8_t dshot_calc_crc(uint16_t payload_12bit) {
+    uint8_t csum = 0;
+    for (uint8_t i = 0; i < 3; i++) {
+        csum ^= (payload_12bit & 0x0FU);
+        payload_12bit >>= 4;
+    }
+    return csum & 0x0FU;
+}
+
+// ============================================================================
+// 1. ENCODE: Throttle (0..2047) + Telemetry -> 18-element DMA Pulse Buffer
+// ============================================================================
+void dshot_encode_buffer(uint16_t throttle, bool telemetry, uint32_t *dma_buf) {
+    if (throttle > 2047U) {
+        throttle = 2047U; // Clamp to 11-bit max
+    }
+
+    // Pack 11-bit throttle + 1-bit telemetry, then append 4-bit CRC
+    uint16_t payload = (throttle << 1) | (telemetry ? 1U : 0U);
+    uint16_t frame   = (payload << 4) | dshot_calc_crc(payload);
+
+    // Fill DMA buffer MSB-first (Bit 15 down to Bit 0)
+    for (uint8_t i = 0; i < 16; i++) {
+        dma_buf[i] = (frame & 0x8000U) ? DSHOT_BIT_1 : DSHOT_BIT_0;
+        frame <<= 1;
+    }
+
+    // Trailing zeros pull the output pin LOW at the end of the packet
+    dma_buf[16] = 0U;
+    dma_buf[17] = 0U;
+}
+
+// ============================================================================
+// 2. DECODE: 16-element Pulse Buffer -> Throttle (0..2047) + Telemetry
+// Returns true if CRC matches, false if packet was corrupted
+// ============================================================================
+bool dshot_decode_buffer(const uint32_t *dma_buf, uint16_t *throttle_out, bool *telemetry_out) {
+    uint16_t frame = 0;
+
+    // Reconstruct 16-bit frame by comparing pulse widths against threshold
+    for (uint8_t i = 0; i < 16; i++) {
+        frame <<= 1;
+        if (dma_buf[i] > DSHOT_THRESHOLD) {
+            frame |= 1U;
+        }
+    }
+
+    // Extract fields
+    uint16_t payload      = (frame >> 4) & 0x0FFFU;
+    uint8_t  received_crc = frame & 0x0FU;
+
+    // Validate checksum
+    if (received_crc != dshot_calc_crc(payload)) {
+        return false; // Corrupted frame
+    }
+
+    *telemetry_out = (payload & 0x01U) != 0U;
+    *throttle_out  = (payload >> 1) & 0x07FFU;
+    return true;
+}
+

@@ -28,6 +28,10 @@ static uint32_t _block_mask(uint32_t size_block, uint32_t Pos);
 static uint32_t _mask_pos(uint32_t Msk);
 static uint32_t _mask_data(uint32_t Msk, uint32_t data);
 
+static inline uint32_t _block_pos(uint32_t size_block, uint32_t block_n);
+static inline uint32_t _mask(uint32_t var, uint32_t Msk);
+static inline uint32_t _set_bit(uint32_t var, uint32_t Msk);
+static inline uint32_t _clear_bit(uint32_t var, uint32_t Msk);
 static uint32_t get_field(uint32_t reg, uint32_t Msk, uint32_t Pos);
 static inline void write_field(volatile uint32_t* reg, uint32_t Msk, uint32_t Pos, uint32_t data);
 static inline void write_encoded(volatile uint32_t* reg, uint32_t Msk, uint32_t ShiftedData);
@@ -268,12 +272,12 @@ static EXE_Handle tool_setup = {
     .isCharPtrFlush = isCharPtrFlush,
     /*** ADC ***/
     .calculate_temperature = calculate_temperature,
-	/*** CORDIC ***/
-	.deg_to_angle = _cordic_deg_to_angle,
-	.angle_to_deg = _cordic_angle_to_deg,
-	.q31_to_float = _cordic_q31_to_float,
-	.trimmer = cordic_trimmer,
-	.q31_to_pwm = cordic_q31_to_pwm,
+    /*** CORDIC ***/
+    .deg_to_angle = _cordic_deg_to_angle,
+    .angle_to_deg = _cordic_angle_to_deg,
+    .q31_to_float = _cordic_q31_to_float,
+    .trimmer = cordic_trimmer,
+    .q31_to_pwm = cordic_q31_to_pwm,
     /*** Fall Through Delay ***/
     .ftdelayCycles = ftdelayCycles,
     .ftdelayReset = ftdelayReset,

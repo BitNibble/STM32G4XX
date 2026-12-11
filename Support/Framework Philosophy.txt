@@ -18,3 +18,12 @@ Framework:
 -Don't hide what's really happening.
 -Organize first, optimize second.
 -Build reusable pieces instead of one-off solutions.
+
+
+#if defined(__AVR__)
+    #define IO_var uint8_t
+#elif defined(STM32F4) || defined(STM32G4) || defined(__arm__)
+    #define IO_var uint32_t
+#else
+    #define IO_var uint16_t
+#endif
