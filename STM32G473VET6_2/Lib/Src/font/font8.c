@@ -43,7 +43,7 @@
 //  Font data for Courier New 12pt
 //
 
-const uint8_t Font8_Table[] =
+const uint8_t Font5x8_Table[] =
 {
 	// @0 ' ' (5 pixels wide)
 	0x00, //
@@ -996,8 +996,8 @@ const uint8_t Font8_Table[] =
 	0x00, //
 };
 
-sFONT Font8 = {
-  Font8_Table,
+sFONT Font5x8 = {
+  Font5x8_Table,
   5, /* Width */
   8, /* Height */
 };

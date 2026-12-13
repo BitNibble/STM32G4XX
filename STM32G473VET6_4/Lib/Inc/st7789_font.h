@@ -36,28 +36,34 @@ typedef struct _tFont
   uint16_t Height;
 } sFONT;
 
-extern const uint8_t font8x12[] PROGMEM;
-extern const uint8_t font16x16[] PROGMEM;
-extern const uint8_t font24x24[] PROGMEM;
-extern const uint8_t font32x32[] PROGMEM;
-extern const uint8_t font48x48[] PROGMEM;
-//extern const uint8_t font64x64[] PROGMEM;
+extern const uint8_t font8x12_Table[] PROGMEM;
+extern const uint8_t font16x16_Table[] PROGMEM;
+extern const uint8_t font24x24_Table[] PROGMEM;
+extern const uint8_t font32x32_Table[] PROGMEM;
+extern const uint8_t font48x48_Table[] PROGMEM;
+//extern const uint8_t font64x64_Table[] PROGMEM;
 
-extern const uint8_t Font8_Table[] PROGMEM;
-extern const uint8_t Font12_Table[] PROGMEM;
-extern const uint8_t Font16_Table[] PROGMEM;
-extern const uint8_t Font20_Table[] PROGMEM;
-extern const uint8_t Font24_Table[] PROGMEM;
+extern sFONT font8x12;
+extern sFONT font16x16;
+extern sFONT font24x24;
+extern sFONT font32x32;
+extern sFONT font48x48;
 
-extern const uint8_t star36x36_outline[180] PROGMEM;
-extern const uint8_t star36x36_filled[180] PROGMEM;
-extern const uint8_t star42x42_filled[252] PROGMEM;
+extern const uint8_t Font5x8_Table[] PROGMEM;
+extern const uint8_t Font7x12_Table[] PROGMEM;
+extern const uint8_t Font11x16_Table[] PROGMEM;
+extern const uint8_t Font14x20_Table[] PROGMEM;
+extern const uint8_t Font17x24_Table[] PROGMEM;
 
-extern sFONT Font8;
-extern sFONT Font12;
-extern sFONT Font16;
-extern sFONT Font20;
-extern sFONT Font24;
+extern sFONT Font5x8;
+extern sFONT Font7x12;
+extern sFONT Font11x16;
+extern sFONT Font14x20;
+extern sFONT Font17x24;
+
+extern const uint8_t star36x36_outline_Table[180] PROGMEM;
+extern const uint8_t star36x36_filled_Table[180] PROGMEM;
+extern const uint8_t star42x42_filled_Table[252] PROGMEM;
 
 #endif
 

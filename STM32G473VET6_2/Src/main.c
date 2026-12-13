@@ -183,7 +183,7 @@ int main(void)
             lcd1.run->drawstring16x24_size(&lcd1.par, str, 15, 200, ST77XX_BLUE, BG_colour, 8);
 
             func()->format_string(str, 32, "%d%d-%d%d-20%d%d", vecD[5], vecD[6], vecD[3], vecD[4], vecD[0], vecD[1]);
-            lcd1.run->drawstring(&lcd1.par, &Font24, str, 10, 240, ST77XX_GREEN, BG_colour);
+            lcd1.run->drawstring(&lcd1.par, &Font17x24, str, 10, 240, ST77XX_GREEN, BG_colour);
 
             lcd1.run->drawstring12x16_size(&lcd1.par, (char*)WeekDay_String(vecD[2]), 10, 300, ST77XX_WHITE, BG_colour, 10);
 

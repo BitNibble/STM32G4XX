@@ -410,7 +410,7 @@ static void st7789_drawstring_size( ST7789_par* par, const sFONT* font, const ch
 static void st7789_drawfont8x12(ST7789_par* par, char c, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg)
 {
 	const uint8_t first  = 32;   // first ASCII in font
-	const sFONT font = { font8x12, 8, 12 };
+	const sFONT font = { font8x12_Table, 8, 12 };
 
 	const uint8_t read_byte = font.Width / BYTE_BITS;
 	uint8_t tmp = read_byte; (void)tmp;
@@ -474,7 +474,7 @@ static void st7789_drawstring8x12_size(ST7789_par* par, const char* str, uint16_
 static void st7789_drawfont12x16(ST7789_par* par, char c, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg)
 {
     const uint8_t first  = 32;
-    const sFONT font = { font16x16, 12, 16 };
+    const sFONT font = { font16x16_Table, 12, 16 };
 
 	const uint8_t read_byte = font.Width / BYTE_BITS;
 	uint8_t tmp = read_byte; (void)tmp;
@@ -535,7 +535,7 @@ static void st7789_drawstring12x16_size(ST7789_par* par, const char* str, uint16
 
 static void st7789_drawfont16x24( ST7789_par* par, char c, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg ){
 	const uint8_t first = 32;
-	const sFONT font = { font24x24, 16, 24 };
+	const sFONT font = { font24x24_Table, 16, 24 };
 
 	const uint8_t read_byte = font.Width / BYTE_BITS;
 	uint8_t tmp = read_byte; (void)tmp;
@@ -596,7 +596,7 @@ static void st7789_drawstring16x24_size( ST7789_par* par, const char* str, uint1
 
 static void st7789_drawfont32x32( ST7789_par* par, char c, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg ){
 	const uint8_t first = 32;
-	const sFONT font = { font32x32, 32, 32 };
+	const sFONT font = { font32x32_Table, 32, 32 };
 
 	const uint8_t read_byte = font.Width / BYTE_BITS;
 	uint8_t tmp = read_byte; (void)tmp;
@@ -657,7 +657,7 @@ static void st7789_drawstring32x32_size( ST7789_par* par, const char* str, uint1
 
 static void st7789_drawfont18x32( ST7789_par* par, char c, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg ){
 	const uint8_t first = 32;
-	const sFONT font = { font32x32, 18, 32 };
+	const sFONT font = { font32x32_Table, 18, 32 };
 
 	const uint8_t read_byte = font.Width / BYTE_BITS;
 	uint8_t tmp = read_byte; (void)tmp;
@@ -718,7 +718,7 @@ static void st7789_drawstring18x32_size( ST7789_par* par, const char* str, uint1
 
 static void st7789_drawfont48x48( ST7789_par* par, char c, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg ){
 	const uint8_t first = 32;
-	const sFONT font = { font48x48, 48, 48 };
+	const sFONT font = { font48x48_Table, 48, 48 };
 
 	const uint8_t read_byte = font.Width / BYTE_BITS;
 	uint8_t tmp = read_byte; (void)tmp;
@@ -779,7 +779,7 @@ static void st7789_drawstring48x48_size( ST7789_par* par, const char* str, uint1
 
 static void st7789_drawfont24x48( ST7789_par* par, char c, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg ){
 	const uint8_t first = 32;
-	const sFONT font = { font48x48, 24, 48 };
+	const sFONT font = { font48x48_Table, 24, 48 };
 
 	const uint8_t read_byte = font.Width / BYTE_BITS;
 	uint8_t tmp = read_byte; (void)tmp;
@@ -841,7 +841,7 @@ static void st7789_drawstring24x48_size( ST7789_par* par, const char* str, uint1
 /**
 static void st7789_drawfont64x64( ST7789_par* par, char c, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg ){
 	const uint8_t first = 32;
-	const sFONT font = { font64x64, 64, 64 };
+	const sFONT font = { font64x64_Table, 64, 64 };
 	const uint8_t line_byte = font.Height / BYTE_BITS;
 
 	if(c < first || c > 126) return;

@@ -142,7 +142,7 @@ int main(void)
 		_delay_ms(500);
 		lcd1.run->start(&lcd1.par);
 		lcd1.run->drawstring16x24_size(&lcd1.par,"Good Bye",10,20,ST77XX_MAGENTA,BG_colour, 8);
-		lcd1.run->drawstring_size( &lcd1.par, &Font16, func()->ui32toa(dev()->get->sysclk()), 10, 100, ST77XX_MAGENTA, BG_colour, 10 );
+		lcd1.run->drawstring_size( &lcd1.par, &font32x32, func()->ui32toa(dev()->get->sysclk()), 10, 110, ST77XX_MAGENTA, BG_colour, 10 );
 		//lcd1.run->drawstring24x48_size( &lcd1.par, func()->ui32toa(get_pll_source()), 10, 100, ST77XX_MAGENTA, ST77XX_GREEN, 10 );
 		//lcd1.run->drawstring24x48_size( &lcd1.par, func()->ui32toa(get_pll_vco_out()), 10, 100, ST77XX_MAGENTA, ST77XX_GREEN, 10 );
 		lcd1.run->stop(&lcd1.par);
@@ -166,7 +166,7 @@ int main(void)
 
 		lcd1.run->start(&lcd1.par);
 		func()->format_string(str,32,"%d%d:%d%d:%d%d",time[0], time[1], time[2], time[3], time[4], time[5]);
-		lcd1.run->drawstring_size(&lcd1.par,&Font20,str,15,70,ST77XX_RED,BG_colour,8);
+		lcd1.run->drawstring_size(&lcd1.par,&Font14x20,str,15,70,ST77XX_RED,BG_colour,8);
 		lcd1.run->stop(&lcd1.par);
 
 		if (Serial1->run->read_str_size(usart_1, sizeof(usart_1)) > 0) {
