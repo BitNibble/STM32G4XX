@@ -38,7 +38,7 @@ static volatile uint32_t val;
 
 void tim8_blink_setup(void)
 {
-	dev()->enable_peripheral(TIM8);
+	dev()->run->enable_peripheral(TIM8);
 	//50hz-(4799,199)
 	//100Hz-(23,19999)
 	//500Hz-(23,3999)
@@ -59,11 +59,11 @@ void tim8_blink_setup(void)
 
     //tim1()->run->nvic_u_enable(2);
     tim8()->flag->u_enable();
-    dev()->enable_irq(TIM8_UP_IRQn);
+    dev()->run->enable_irq(TIM8_UP_IRQn);
 
     //tim1()->run->nvic_cc1_enable(2);
     tim8()->flag->cc1_enable();
-    dev()->enable_irq(TIM8_CC_IRQn);
+    dev()->run->enable_irq(TIM8_CC_IRQn);
 
     tim8()->run->start();
 }
@@ -102,7 +102,7 @@ int main(void)
 	dev()->run->enable_fpu();
 	rtc()->run->init();
 
-	dev()->enable_peripheral(GPIOF);
+	dev()->run->enable_peripheral(GPIOF);
 	gpio()->hmoder( GPIOF, MODE_OUTPUT, 1 << 2 );
 
 	gpio()->clear_pin(GPIOF, 2);
@@ -129,7 +129,7 @@ int main(void)
 	irq()->timer->tim8->cc1 = tim_cc1_callback;
 	uint8_t time[10];
 
-	dev()->enable_peripheral(CORDIC);
+	dev()->run->enable_peripheral(CORDIC);
 	cordic_arg angle;
 
 	while(1)

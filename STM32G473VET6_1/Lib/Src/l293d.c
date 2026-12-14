@@ -96,10 +96,10 @@ L293D_Handle l293d_enable(GPIO_TypeDef *port, uint8_t en_pin) {
         },
 		.run = &run_setup
     };
-    dev()->enable_peripheral(l293d.par.EN_GPIO);
+    dev()->run->enable_peripheral(l293d.par.EN_GPIO);
     gpio()->moder(l293d.par.EN_GPIO, MODE_OUTPUT, l293d.par.en_pin);
 
-    dev()->enable_peripheral(l293d.par.TIM_GPIO);
+    dev()->run->enable_peripheral(l293d.par.TIM_GPIO);
     gpio()->moder(l293d.par.TIM_GPIO, MODE_AF, 6);
     gpio()->moder(l293d.par.TIM_GPIO, MODE_AF, 7);
 

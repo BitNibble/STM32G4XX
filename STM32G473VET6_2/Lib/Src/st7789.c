@@ -311,13 +311,11 @@ static void st7789_draw_pixel(ST7789_par* par, uint16_t x, uint16_t y, uint16_t 
 }
 
 static void st7789_fill_pixels(ST7789_par* par, uint16_t color) {
-	st7789_set_window(par, 0, 0, (par->width - 1), (par->height - 1));
 	for (uint16_t y = 0; y < par->height; y++) {
 		for (uint16_t x = 0; x < par->width; x++) {
-			st7789_shift_pixel(par, color);
+			st7789_draw_pixel(par, x, y, color);
 		}
 	}
-	st7789_spi_flush(par);
 }
 
 static void st7789_fill_screen(ST7789_par* par, uint16_t color){
@@ -331,7 +329,21 @@ static void st7789_fill_screen(ST7789_par* par, uint16_t color){
 	st7789_spi_flush(par);
 }
 
-static inline void st7789_draw_bits_fast(ST7789_par* par, uint8_t byte, uint8_t n_bits, uint16_t fg, uint16_t bg) {
+static void st7789_draw_byte_bits(ST7789_par* par, uint8_t byte, uint16_t fg, uint16_t bg){
+	U_dbyte FG = { .var = fg };
+	U_dbyte BG = { .var = bg };
+	U_byte BYTE = { .var = byte };
+	if(BYTE.par.bit7){st7789_data(par, FG.par.h);st7789_data(par, FG.par.l);}else{st7789_data(par, BG.par.h);st7789_data(par, BG.par.l);}
+	if(BYTE.par.bit6){st7789_data(par, FG.par.h);st7789_data(par, FG.par.l);}else{st7789_data(par, BG.par.h);st7789_data(par, BG.par.l);}
+	if(BYTE.par.bit5){st7789_data(par, FG.par.h);st7789_data(par, FG.par.l);}else{st7789_data(par, BG.par.h);st7789_data(par, BG.par.l);}
+	if(BYTE.par.bit4){st7789_data(par, FG.par.h);st7789_data(par, FG.par.l);}else{st7789_data(par, BG.par.h);st7789_data(par, BG.par.l);}
+	if(BYTE.par.bit3){st7789_data(par, FG.par.h);st7789_data(par, FG.par.l);}else{st7789_data(par, BG.par.h);st7789_data(par, BG.par.l);}
+	if(BYTE.par.bit2){st7789_data(par, FG.par.h);st7789_data(par, FG.par.l);}else{st7789_data(par, BG.par.h);st7789_data(par, BG.par.l);}
+	if(BYTE.par.bit1){st7789_data(par, FG.par.h);st7789_data(par, FG.par.l);}else{st7789_data(par, BG.par.h);st7789_data(par, BG.par.l);}
+	if(BYTE.par.bit0){st7789_data(par, FG.par.h);st7789_data(par, FG.par.l);}else{st7789_data(par, BG.par.h);st7789_data(par, BG.par.l);}
+}
+
+void st7789_draw_bits_fast_V1(ST7789_par* par, uint8_t byte, uint8_t n_bits, uint16_t fg, uint16_t bg) {
     U_dbyte FG = { .var = fg };
     U_dbyte BG = { .var = bg };
 
@@ -345,6 +357,21 @@ static inline void st7789_draw_bits_fast(ST7789_par* par, uint8_t byte, uint8_t 
             st7789_data(par, BG.par.l);
         }
     }
+}
+
+static inline void st7789_draw_bits_fast(ST7789_par* par, uint8_t byte, uint8_t n_bits, uint16_t fg, uint16_t bg) {
+	U_dbyte FG = { .var = fg };
+	U_dbyte BG = { .var = bg };
+
+	for (uint8_t mask = 0x80; n_bits; n_bits--, mask >>= 1) {
+		if (byte & mask) {
+			st7789_data(par, FG.par.h);
+			st7789_data(par, FG.par.l);
+		} else {
+			st7789_data(par, BG.par.h);
+			st7789_data(par, BG.par.l);
+		}
+	}
 }
 
 static void st7789_drawfont( ST7789_par* par, const sFONT* font, char c, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg ){
@@ -374,7 +401,8 @@ static void st7789_drawfont( ST7789_par* par, const sFONT* font, char c, uint16_
 		for( ; b < read_byte; b++) {
 			uint32_t memory_address = base + (line_byte * row) + b;
 			uint8_t data_byte = pgm_read_byte(&font->table[memory_address]);
-			st7789_draw_bits_fast(par, data_byte, BYTE_BITS, fg, bg);
+			//st7789_draw_bits_fast(par, data_byte, BYTE_BITS, fg, bg);
+			st7789_draw_byte_bits(par, data_byte, fg, bg);
 		}
 		if(line_remainder > 0) {
 			uint32_t memory_address = base + (line_byte * row) + b;
@@ -1177,8 +1205,8 @@ static void st7789_test_pin(ST7789_par* par, uint8_t pin) {
 void st7789_setup_gpio(ST7789_par* par)
 {
     // Enable GPIO clocks
-    if(par->scl_gpio) dev()->enable_peripheral(par->scl_gpio);
-    if(par->sda_gpio) dev()->enable_peripheral(par->sda_gpio);
+    if(par->scl_gpio) dev()->run->enable_peripheral(par->scl_gpio);
+    if(par->sda_gpio) dev()->run->enable_peripheral(par->sda_gpio);
 
     // CS, DC, RST -> Output
     if(par->cmd_gpio) {
@@ -1272,14 +1300,9 @@ void st7789_setup_spi(ST7789_par* par)
 
 /*** Initial Screen ***/
 static void boot_screen(ST7789_par* par){
-	U_dbyte color = { .var = ST77XX_BLACK };
 	st7789_cs_low(par);
-	st7789_set_window(par, 0, 0, par->width, par->height);
-	for (uint32_t i = 0; i < (uint32_t)(par->width * par->height); i++) {
-		st7789_data(par, color.par.h);
-		st7789_data(par, color.par.l);
-	}
-	st7789_spi_flush(par);
+	st7789_fill_pixels(par, ST77XX_WHITE);
+	st7789_fill_screen(par, ST77XX_BLACK);
 	st7789_cs_high(par);
 }
 

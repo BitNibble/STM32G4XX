@@ -703,8 +703,8 @@ I2C1_Handle* i2c1(void){return &i2c1_setup;}
 static void init(i2c1_par* par) {
 	/*** 1. ENABLE GPIO PERIPHERAL CLOCKS ***/
 	// Turn on the peripheral clock gates for both Port A and Port B
-	dev()->enable_peripheral(par->scl_gpio);
-	dev()->enable_peripheral(par->sda_gpio);
+	dev()->run->enable_peripheral(par->scl_gpio);
+	dev()->run->enable_peripheral(par->sda_gpio);
 
 	/*** 2. SET PIN MODES TO ALTERNATE FUNCTION ***/
 	// Route the internal I2C logic out to the physical pins
@@ -729,7 +729,7 @@ static void init(i2c1_par* par) {
 
 	/*** 6. CONFIGURE HARDWARE DEFENSIVE TIMEOUTS (ATMEL-STYLE PROTECTION) ***/
 	// Enable the STM32G4 Power peripheral clock to access system control registers
-	dev()->enable_peripheral(PWR);
+	dev()->run->enable_peripheral(PWR);
 
 	// Turn on the I2C1 hardware timeout detector block.
 	// If SCL or SDA are held low for more than ~25ms (due to a burned resistor or broken wire),
@@ -739,7 +739,7 @@ static void init(i2c1_par* par) {
 
 	/*** 7. INITIALIZE THE INTERNAL I2C SILICON BLOCK ***/
 
-	dev()->enable_peripheral(I2C1);
+	dev()->run->enable_peripheral(I2C1);
 	i2c1_digital_filter(1);
 	i2c1_analog_filter_disable();
 	i2c1_calculate_and_apply_timing(par->bus_speed);

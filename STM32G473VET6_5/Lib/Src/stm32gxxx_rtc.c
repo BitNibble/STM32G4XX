@@ -358,7 +358,7 @@ RTC_Handle* rtc(void) { return &rtc_instance; }
 
 /*** INIT ***/
 static void RTC_inic(void) {
-    dev()->enable_peripheral(PWR);
+    dev()->run->enable_peripheral(PWR);
     RTC_Write_enable();
 
     if (exe()->get_field(RCC->BDCR, RCC_BDCR_RTCSEL_Msk, RCC_BDCR_RTCSEL_Pos) == RTCSEL_NONE) {

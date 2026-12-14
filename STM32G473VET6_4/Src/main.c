@@ -37,17 +37,17 @@ static const uint16_t palette[] = {
 
 void tim1_blink_setup(void)
 {
-	dev()->enable_peripheral(TIM1);
+	dev()->run->enable_peripheral(TIM1);
     tim1()->run->init_by_ticks(23, 19999); // 100 Hz
     TIM1->CCMR1 |= TIM_CCMR1_OC1PE;
     TIM1->CR2   &= ~TIM_CR2_CCPC;
     TIM1->CR1   |= TIM_CR1_ARPE;
 
     tim1()->flag->u_enable();
-    dev()->enable_irq(TIM1_UP_TIM16_IRQn);
+    dev()->run->enable_irq(TIM1_UP_TIM16_IRQn);
 
     tim1()->flag->cc1_enable();
-    dev()->enable_irq(TIM1_CC_IRQn);
+    dev()->run->enable_irq(TIM1_CC_IRQn);
 
     tim1()->run->start();
 }
@@ -82,9 +82,9 @@ int main(void)
     rtc()->run->init();
 
     /* Enable CORDIC BEFORE starting TIM1 ISR */
-    dev()->enable_peripheral(CORDIC);
+    dev()->run->enable_peripheral(CORDIC);
 
-    dev()->enable_peripheral(GPIOF);
+    dev()->run->enable_peripheral(GPIOF);
     gpio()->hmoder(GPIOF, MODE_OUTPUT, 1 << 2);
     gpio()->clear_pin(GPIOF, 2);
 
@@ -114,7 +114,7 @@ int main(void)
             t_a += step_a;
             t_b += step_b;
 
-            dev()->disable_irq(TIM1_UP_TIM16_IRQn);
+            dev()->run->disable_irq(TIM1_UP_TIM16_IRQn);
 
             Lissajous = (cordic_arg){ t_a, 0, 0, 0 };
             cordic()->q31(CORDIC_COS, &Lissajous);
@@ -124,7 +124,7 @@ int main(void)
             cordic()->q31(CORDIC_SIN, &Lissajous);
             int32_t y_q31 = Lissajous.out_1;
 
-            dev()->enable_irq(TIM1_UP_TIM16_IRQn);
+            dev()->run->enable_irq(TIM1_UP_TIM16_IRQn);
 
             int16_t px = 120 + (int16_t)(((int64_t)x_q31 * 95) >> 31);
             int16_t py = 165 + (int16_t)(((int64_t)y_q31 * 95) >> 31);

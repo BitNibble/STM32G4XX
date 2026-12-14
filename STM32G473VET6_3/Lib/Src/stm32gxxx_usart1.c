@@ -323,8 +323,8 @@ USART1_Handle* usart1(void) { return &handle_instance; }
 /*** INIT ***/
 static void impl_init(USART1_par* par) {
     // Gating Clocks via Native GPIO and Clock System tree APIs
-	dev()->enable_peripheral(par->rx_gpio);
-	dev()->enable_peripheral(par->tx_gpio);
+	dev()->run->enable_peripheral(par->rx_gpio);
+	dev()->run->enable_peripheral(par->tx_gpio);
     SET_BIT((RCC->AHB1ENR), RCC_AHB1ENR_DMA1EN | RCC_AHB1ENR_DMAMUX1EN);
     SET_BIT((RCC->APB2ENR), RCC_APB2ENR_USART1EN);
 
