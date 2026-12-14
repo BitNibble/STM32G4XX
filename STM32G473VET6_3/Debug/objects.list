@@ -2,6 +2,7 @@
 "./Lib/Src/BT_Command.o"
 "./Lib/Src/adc_irq.o"
 "./Lib/Src/arm_systick.o"
+"./Lib/Src/bt_hc05.o"
 "./Lib/Src/buffer.o"
 "./Lib/Src/dma_irq.o"
 "./Lib/Src/explode.o"

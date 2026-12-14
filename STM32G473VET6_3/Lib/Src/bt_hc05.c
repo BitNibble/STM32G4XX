@@ -107,7 +107,7 @@ static const char* BT_AT_Run(uint8_t inquiry) {
 /******************************************************************************/
 /************* USART2 IRQ Callbacks (Plugged into irq()->uart->usart2) ********/
 /******************************************************************************/
-static void hc05_usart2_rxne(void) {
+void hc05_usart2_rxne_V1(void) {
 	char c = (char)(READ_REG(dev()->usart->usart2->RDR) & 0xFFU);
 
 	if (rx_complete) {
@@ -123,6 +123,34 @@ static void hc05_usart2_rxne(void) {
 	if (c == '\n') {
 		rx_complete = 1;
 		rx_new_flag = 1;
+	}
+}
+
+static void hc05_usart2_rxne(void) {
+	char c = (char)(READ_REG(dev()->usart->usart2->RDR) & 0xFFU);
+
+	if (c == '\r') {
+		return;
+	}
+
+	if (c == '\n') {
+		if (!rx_complete && rx_idx > 0) {
+			HC05_receive[rx_idx] = '\0';
+			rx_complete          = 1;
+			rx_new_flag          = 1;
+		}
+		return;
+	}
+
+	if (rx_complete) {
+		memset((void*)HC05_receive, 0, HC05_RX_BUFFER_SIZE);
+		rx_idx      = 0;
+		rx_complete = 0;
+	}
+
+	if (rx_idx < (HC05_RX_BUFFER_SIZE - 1)) {
+		HC05_receive[rx_idx++] = c;
+		HC05_receive[rx_idx]   = '\0';
 	}
 }
 
@@ -219,12 +247,20 @@ static uint8_t hc05_is_busy(void) {
 	return tx_busy;
 }
 
-static void hc05_clear_rx(void) {
+void hc05_clear_rx_V1(void) {
 	HC05_receive[0] = '\0';
 	rx_idx          = 0;
 	rx_complete     = 1;
 	rx_new_flag     = 0;
 }
+
+static void hc05_clear_rx(void) {
+	memset((void*)HC05_receive, 0, HC05_RX_BUFFER_SIZE);
+	rx_idx      = 0;
+	rx_complete = 1;
+	rx_new_flag = 0;
+}
+
 
 /******************************************************************************/
 /********************** Immutable Flash v-table (HC05_run) ********************/
@@ -314,7 +350,8 @@ HC05_Handler HC05_enable(uint32_t baudrate) {
 	CLEAR_REG(usart->CR2);
 	CLEAR_REG(usart->CR3);
 	WRITE_REG(usart->BRR, (p->pclk_hz + (p->baudrate / 2U)) / p->baudrate);
-	WRITE_REG(usart->CR1, USART_CR1_TE | USART_CR1_RE | USART_CR1_RXNEIE_RXFNEIE | USART_CR1_IDLEIE | USART_CR1_UE);
+	//WRITE_REG(usart->CR1, USART_CR1_TE | USART_CR1_RE | USART_CR1_RXNEIE_RXFNEIE | USART_CR1_IDLEIE | USART_CR1_UE);
+	WRITE_REG(usart->CR1, USART_CR1_TE | USART_CR1_RE | USART_CR1_RXNEIE_RXFNEIE | USART_CR1_UE);
 	/* Configure NVIC via dev() */
 	dev()->run->irq_setpriority(p->irqn, p->nvic_priority);
 	dev()->run->enable_irq(p->irqn);
