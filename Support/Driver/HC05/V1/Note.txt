@@ -1,0 +1,15 @@
+For HC05 low power Bluetooth LE:
+
+How to Force FFE1 in Serial Bluetooth Terminal
+
+1. Go to ☰ Menu → Devices → Bluetooth LE tab.
+2. Long-press (tap and hold) on your BT05 device in the list—do not just tap it.
+3. Tap Edit in the pop-up menu.
+4. Change Profile from Auto to Custom (or HM-10 / BT05 if listed).
+5. Set all three UUID fields to FFE0 / FFE1:
+	• Service: 0000ffe0-0000-1000-8000-00805f9b34fb
+	• Read characteristic: 0000ffe1-0000-1000-8000-00805f9b34fb
+	• Write characteristic: 0000ffe1-0000-1000-8000-00805f9b34fb
+6. Tap the ✓ checkmark at the top-right to save, then tap your device to connect.
+(If your module uses a different custom UUID than FFE0/FFE1, you can see its exact writable characteristic UUID in 5 seconds using the free nRF Connect app—it marks the writable UART characteristic with a W / WRITE badge.)
+Try long-pressing → Edit → Custom (FFE0 / FFE1) and let me know if it connects cleanly or if your module advertises a different UUID!

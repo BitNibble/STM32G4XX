@@ -29,6 +29,7 @@
 #include "explode.h"
 #include "stm32gxxx_adc1.h"
 #include "l293d.h"
+#include "bt_hc05.h"
 #include <string.h>
 
 #define BG_colour 0x0000
@@ -107,17 +108,38 @@ int main(void) {
 	irq()->timer->tim1->update = blink;
 	//tim1()->run->start();
 
+	// 1. Initialize USART2 for BT05 at 9600 bps
+	HC05_Handler bt = HC05_enable(9600);
+	//(void)bt;
+	// 2. Send an AT test command (only works while BLE is disconnected)
+	bt.run->send(&bt.par, "AT\r\n");
+
 	lcd1.run->start(&lcd1.par);
 	lcd1.run->draw_circle(&lcd1.par, 220, 300, 15, ST77XX_CYAN);
 	lcd1.run->draw_star5(&lcd1.par, 220, 300, 15, 5, ST77XX_GOLD);
 	lcd1.run->stop(&lcd1.par);
 
 	while (1) {
+
+		if (bt.run->available()) {
+			const char *msg = bt.run->read();
+			lcd1.run->start(&lcd1.par);
+			lcd1.run->drawstring12x16_size(&lcd1.par, msg, 15, 140, ST77XX_WHITE, BG_colour, 14);
+			lcd1.run->stop(&lcd1.par);
+		}
+
 		// 1. Process Button Transitions & Display Configuration Mode
 		if (btn_engine.run->update(&btn_engine.par,
 		GPIOD->IDR & BTN_ALL_PINS_MASK)) {
 			select_mode(btn_engine);
 			adjust_active_field(btn_engine);
+
+
+			// Press PD9 (BTN_UP_PIN) while on "Relogio" screen to send "AT\r\n"
+			if ((ui_state == CFG_IDLE) && (btn_engine.par.HL & BTN_UP_PIN)) {
+				bt.run->send(&bt.par, "AT\r\n");
+			}
+
 
 			lcd1.run->start(&lcd1.par);
 			lcd1.run->drawstring16x24_size(&lcd1.par,
