@@ -1,0 +1,63 @@
+static void RCC_Flash_SetLatency(uint32_t sysclk)
+{
+    uint32_t ws;
+    if      (sysclk <= 42000000UL)  ws = FLASH_ACR_LATENCY_0WS;
+    else if (sysclk <= 84000000UL)  ws = FLASH_ACR_LATENCY_1WS;
+    else if (sysclk <= 126000000UL) ws = FLASH_ACR_LATENCY_2WS;
+    else if (sysclk <= 168000000UL) ws = FLASH_ACR_LATENCY_3WS;
+    else if (sysclk <= 210000000UL) ws = FLASH_ACR_LATENCY_4WS;
+    else                            ws = FLASH_ACR_LATENCY_5WS;
+
+    exe()->write_encoded(&FLASH->ACR, FLASH_ACR_LATENCY_Msk, ws);
+    while ((FLASH->ACR & FLASH_ACR_LATENCY_Msk) != ws);
+
+    /* Enable Instruction Cache on H503 (replaces FLASH_ACR_ICEN) */
+    ICACHE->CR |= ICACHE_CR_EN;
+}
+
+void rcc_start(void)
+{
+    /* 1. Step Voltage Scaling up to VOS0 (required for > 100 MHz up to 250 MHz) */
+    PWR->VOSCR = (3U << PWR_VOSCR_VOS_Pos);
+    while (!(PWR->VOSSR & PWR_VOSSR_VOSRDY));
+
+    /* 2. Enable 8 MHz HSE crystal on WeAct board */
+    RCC->CR |= RCC_CR_HSEON;
+    while (!(RCC->CR & RCC_CR_HSERDY));
+
+    /* 3. Configure PLL1: 8 MHz HSE / M(2) = 4 MHz VCO_IN
+          4 MHz * N(125) = 500 MHz VCO_OUT (Wide VCO range)
+          SYSCLK = 500 MHz / P(2) = 250 MHz */
+    RCC->CR &= ~RCC_CR_PLL1ON;
+    while (RCC->CR & RCC_CR_PLL1RDY);
+
+    RCC->PLL1CFGR = (3U << RCC_PLL1CFGR_PLL1SRC_Pos) | /* HSE source */
+                    (2U << RCC_PLL1CFGR_PLL1M_Pos)   | /* M = 2 -> 4 MHz input */
+                    (2U << RCC_PLL1CFGR_PLL1RGE_Pos) | /* Range 2: 4..8 MHz */
+                    RCC_PLL1CFGR_PLL1PEN;              /* Enable PLL1_P output */
+    /* PLL1VCOSEL = 0 -> Wide VCO (192..836 MHz) */
+
+    RCC->PLL1DIVR = ((125U - 1U) << RCC_PLL1DIVR_PLL1N_Pos) | /* N = 125 */
+                    ((2U   - 1U) << RCC_PLL1DIVR_PLL1P_Pos) | /* P = 2 (250 MHz) */
+                    ((10U  - 1U) << RCC_PLL1DIVR_PLL1Q_Pos) | /* Q = 10 (50 MHz FDCAN) */
+                    ((2U   - 1U) << RCC_PLL1DIVR_PLL1R_Pos);
+
+    /* 4. Set 5 Flash wait states + ICACHE BEFORE switching SYSCLK */
+    RCC_Flash_SetLatency(250000000UL);
+
+    /* 5. Lock PLL1 and switch SYSCLK to PLL1_P */
+    RCC->CR |= RCC_CR_PLL1ON;
+    while (!(RCC->CR & RCC_CR_PLL1RDY));
+
+    RCC->CFGR2 = 0U; /* HPRE=/1 (250 MHz), PPRE1=/1, PPRE2=/1, PPRE3=/1 (max 250 MHz!) */
+    exe()->write_encoded(&RCC->CFGR1, RCC_CFGR1_SW_Msk, 3U << RCC_CFGR1_SW_Pos);
+    while (((RCC->CFGR1 & RCC_CFGR1_SWS_Msk) >> RCC_CFGR1_SWS_Pos) != 3U);
+
+    /* 6. Enable HSI48 + CRS for crystal-less 48 MHz USB */
+    RCC->CR |= RCC_CR_HSI48ON;
+    while (!(RCC->CR & RCC_CR_HSI48RDY));
+    RCC->APB1LENR |= RCC_APB1LENR_CRSEN;
+    CRS->CR |= CRS_CR_AUTOTRIMEN | CRS_CR_CEN;
+
+    systick_configure();
+}
