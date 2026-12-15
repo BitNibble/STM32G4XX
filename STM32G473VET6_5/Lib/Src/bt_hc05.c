@@ -45,19 +45,28 @@ static uint8_t BT_AT_FormatName(char *out_buf, size_t max_len, const char *name)
 	if (exe()->isPtrNull(name)) return 0;
 	size_t length = strlen(name);
 	if (length > 0 && length < 13) {
-		snprintf(out_buf, max_len, "AT+NAME%s\r\n", name);
+		snprintf(out_buf, max_len, "AT+NAME=%s\r\n", name);
 		return 1;
 	}
 	return 0;
 }
 
-static uint8_t BT_AT_FormatPin(char *out_buf, size_t max_len, uint32_t pin) {
+uint8_t BT_AT_FormatPin_V1(char *out_buf, size_t max_len, uint32_t pin) {
 	if (pin < 1000000UL) {
 		snprintf(out_buf, max_len, "AT+PIN%06lu\r\n", (unsigned long)pin);
 		return 1;
 	}
 	return 0;
 }
+
+static uint8_t BT_AT_FormatPin(char *out_buf, size_t max_len, uint32_t pin) {
+	if (pin < 10000UL) { // Standard 4-digit PIN (0000 - 9999)
+		snprintf(out_buf, max_len, "AT+PSWD=\"%04lu\"\r\n", (unsigned long)pin);
+		return 1;
+	}
+	return 0;
+}
+
 
 static const char* BT_AT_SetRole(uint8_t role) {
 	static const char* rolenum[] = {

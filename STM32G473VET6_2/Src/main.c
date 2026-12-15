@@ -110,9 +110,8 @@ int main(void) {
 
 	// 1. Initialize USART2 for BT05 at 9600 bps
 	HC05_Handler bt = HC05_enable(9600);
+	//HC05_Handler bt = HC05_enable(38400);
 	//(void)bt;
-	// 2. Send an AT test command (only works while BLE is disconnected)
-	bt.run->send(&bt.par, "AT\r\n");
 
 	lcd1.run->start(&lcd1.par);
 	lcd1.run->draw_circle(&lcd1.par, 220, 300, 15, ST77XX_CYAN);
@@ -138,6 +137,7 @@ int main(void) {
 			// Press PD9 (BTN_UP_PIN) while on "Relogio" screen to send "AT\r\n"
 			if ((ui_state == CFG_IDLE) && (btn_engine.par.HL & BTN_UP_PIN)) {
 				bt.run->send(&bt.par, "AT\r\n");
+				//bt.run->set_name(&bt.par, "HC-05BL");
 			}
 
 
