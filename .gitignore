@@ -3,7 +3,6 @@
 *.log
 *.aux
 *.tmp
-*.map
 *.lst
 
 # Generated files
@@ -34,4 +33,10 @@
 *.glg
 *.gls
 *.ist
-*.qz
+*.bbl
+*.blg
+*.glo
+*.idx
+*.out
+*.gz
+*.toc
