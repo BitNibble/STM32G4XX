@@ -1,0 +1,31 @@
+#include "modbus_rtu.h"
+
+void rtu_example(void) {
+    // --- 1. BUILD & FINALIZE READ HOLDING REGISTERS (FC 0x03) ---
+    modbus_rtu_frame_t tx = {0};
+    tx.slave_addr = 1;
+    tx.pdu.function.fields.code = MODBUS_FC_READ_HOLDING_REGISTERS;
+    modbus_set_be16(&tx.pdu.data.read_req.start_address, 0x0000);
+    modbus_set_be16(&tx.pdu.data.read_req.quantity, 2);
+
+    // Appends CRC right after the 5-byte PDU and returns total wire size (8 bytes)
+    uint16_t tx_len = modbus_rtu_finalize(&tx, 1 + sizeof(modbus_read_req_t));
+    uart_send((uint8_t *)&tx, tx_len);
+
+    // --- 2. VALIDATE & ZERO-COPY DECODE ---
+    uint8_t rx_buf[MODBUS_RTU_MAX_FRAME_SIZE];
+    size_t rx_len = uart_receive_idle_line(rx_buf, sizeof(rx_buf));
+
+    if (modbus_rtu_validate(rx_buf, rx_len)) {
+        const modbus_rtu_frame_t *rx = (const modbus_rtu_frame_t *)rx_buf;
+
+        if (rx->pdu.function.fields.is_error) {
+            uint8_t err = rx->pdu.data.exception.fields.code;
+        } else if (rx->pdu.function.fields.code == MODBUS_FC_READ_HOLDING_REGISTERS) {
+            uint16_t reg0 = modbus_get_be16(&rx->pdu.data.read_resp.payload.registers[0]);
+            uint16_t reg1 = modbus_get_be16(&rx->pdu.data.read_resp.payload.registers[1]);
+        }
+    }
+}
+
+

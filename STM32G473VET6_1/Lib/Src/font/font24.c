@@ -39,7 +39,7 @@
 /** @defgroup FONTS_Private_Variables
   * @{
   */
-const uint8_t Font24_Table [] = 
+const uint8_t Font17x24_Table [] =
 {
 	// @0 ' ' (17 pixels wide)
 	0x00, 0x00, 0x00, //                  
@@ -2512,8 +2512,8 @@ const uint8_t Font24_Table [] =
 	0x00, 0x00, 0x00, //                  
 };
 
-sFONT Font24 = {
-  Font24_Table,
+sFONT Font17x24 = {
+  Font17x24_Table,
   17, /* Width */
   24, /* Height */
 };

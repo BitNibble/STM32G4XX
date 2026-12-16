@@ -310,19 +310,40 @@ static void st7789_draw_pixel(ST7789_par* par, uint16_t x, uint16_t y, uint16_t 
 	st7789_spi_flush(par);
 }
 
-static void st7789_fill_screen(ST7789_par* par, uint16_t color) {
-	//st7789_cs_low(par);
-	st7789_set_window(par, 0, 0, (par->width - 1), (par->height - 1));
+static void st7789_fill_pixels(ST7789_par* par, uint16_t color) {
 	for (uint16_t y = 0; y < par->height; y++) {
 		for (uint16_t x = 0; x < par->width; x++) {
-			st7789_shift_pixel(par, color);
+			st7789_draw_pixel(par, x, y, color);
 		}
 	}
-	st7789_spi_flush(par);
-	//st7789_cs_high(par);
 }
 
-static inline void st7789_draw_bits_fast(ST7789_par* par, uint8_t byte, uint8_t n_bits, uint16_t fg, uint16_t bg) {
+static void st7789_fill_screen(ST7789_par* par, uint16_t color){
+	U_dbyte cor;
+	cor.var = color;
+	st7789_set_window(par, 0, 0, par->width, par->height);
+	for (uint32_t i = 0; i < (uint32_t)(par->width * par->height); i++) {
+		st7789_data(par, cor.par.h);
+		st7789_data(par, cor.par.l);
+	}
+	st7789_spi_flush(par);
+}
+
+static void st7789_draw_byte_bits(ST7789_par* par, uint8_t byte, uint16_t fg, uint16_t bg){
+	U_dbyte FG = { .var = fg };
+	U_dbyte BG = { .var = bg };
+	U_byte BYTE = { .var = byte };
+	if(BYTE.par.bit7){st7789_data(par, FG.par.h);st7789_data(par, FG.par.l);}else{st7789_data(par, BG.par.h);st7789_data(par, BG.par.l);}
+	if(BYTE.par.bit6){st7789_data(par, FG.par.h);st7789_data(par, FG.par.l);}else{st7789_data(par, BG.par.h);st7789_data(par, BG.par.l);}
+	if(BYTE.par.bit5){st7789_data(par, FG.par.h);st7789_data(par, FG.par.l);}else{st7789_data(par, BG.par.h);st7789_data(par, BG.par.l);}
+	if(BYTE.par.bit4){st7789_data(par, FG.par.h);st7789_data(par, FG.par.l);}else{st7789_data(par, BG.par.h);st7789_data(par, BG.par.l);}
+	if(BYTE.par.bit3){st7789_data(par, FG.par.h);st7789_data(par, FG.par.l);}else{st7789_data(par, BG.par.h);st7789_data(par, BG.par.l);}
+	if(BYTE.par.bit2){st7789_data(par, FG.par.h);st7789_data(par, FG.par.l);}else{st7789_data(par, BG.par.h);st7789_data(par, BG.par.l);}
+	if(BYTE.par.bit1){st7789_data(par, FG.par.h);st7789_data(par, FG.par.l);}else{st7789_data(par, BG.par.h);st7789_data(par, BG.par.l);}
+	if(BYTE.par.bit0){st7789_data(par, FG.par.h);st7789_data(par, FG.par.l);}else{st7789_data(par, BG.par.h);st7789_data(par, BG.par.l);}
+}
+
+void st7789_draw_bits_fast_V1(ST7789_par* par, uint8_t byte, uint8_t n_bits, uint16_t fg, uint16_t bg) {
     U_dbyte FG = { .var = fg };
     U_dbyte BG = { .var = bg };
 
@@ -336,6 +357,21 @@ static inline void st7789_draw_bits_fast(ST7789_par* par, uint8_t byte, uint8_t 
             st7789_data(par, BG.par.l);
         }
     }
+}
+
+static inline void st7789_draw_bits_fast(ST7789_par* par, uint8_t byte, uint8_t n_bits, uint16_t fg, uint16_t bg) {
+	U_dbyte FG = { .var = fg };
+	U_dbyte BG = { .var = bg };
+
+	for (uint8_t mask = 0x80; n_bits; n_bits--, mask >>= 1) {
+		if (byte & mask) {
+			st7789_data(par, FG.par.h);
+			st7789_data(par, FG.par.l);
+		} else {
+			st7789_data(par, BG.par.h);
+			st7789_data(par, BG.par.l);
+		}
+	}
 }
 
 static void st7789_drawfont( ST7789_par* par, const sFONT* font, char c, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg ){
@@ -365,7 +401,8 @@ static void st7789_drawfont( ST7789_par* par, const sFONT* font, char c, uint16_
 		for( ; b < read_byte; b++) {
 			uint32_t memory_address = base + (line_byte * row) + b;
 			uint8_t data_byte = pgm_read_byte(&font->table[memory_address]);
-			st7789_draw_bits_fast(par, data_byte, BYTE_BITS, fg, bg);
+			//st7789_draw_bits_fast(par, data_byte, BYTE_BITS, fg, bg);
+			st7789_draw_byte_bits(par, data_byte, fg, bg);
 		}
 		if(line_remainder > 0) {
 			uint32_t memory_address = base + (line_byte * row) + b;
@@ -401,7 +438,7 @@ static void st7789_drawstring_size( ST7789_par* par, const sFONT* font, const ch
 static void st7789_drawfont8x12(ST7789_par* par, char c, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg)
 {
 	const uint8_t first  = 32;   // first ASCII in font
-	const sFONT font = { font8x12, 8, 12 };
+	const sFONT font = { font8x12_Table, 8, 12 };
 
 	const uint8_t read_byte = font.Width / BYTE_BITS;
 	uint8_t tmp = read_byte; (void)tmp;
@@ -465,7 +502,7 @@ static void st7789_drawstring8x12_size(ST7789_par* par, const char* str, uint16_
 static void st7789_drawfont12x16(ST7789_par* par, char c, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg)
 {
     const uint8_t first  = 32;
-    const sFONT font = { font16x16, 12, 16 };
+    const sFONT font = { font16x16_Table, 12, 16 };
 
 	const uint8_t read_byte = font.Width / BYTE_BITS;
 	uint8_t tmp = read_byte; (void)tmp;
@@ -526,7 +563,7 @@ static void st7789_drawstring12x16_size(ST7789_par* par, const char* str, uint16
 
 static void st7789_drawfont16x24( ST7789_par* par, char c, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg ){
 	const uint8_t first = 32;
-	const sFONT font = { font24x24, 16, 24 };
+	const sFONT font = { font24x24_Table, 16, 24 };
 
 	const uint8_t read_byte = font.Width / BYTE_BITS;
 	uint8_t tmp = read_byte; (void)tmp;
@@ -587,7 +624,7 @@ static void st7789_drawstring16x24_size( ST7789_par* par, const char* str, uint1
 
 static void st7789_drawfont32x32( ST7789_par* par, char c, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg ){
 	const uint8_t first = 32;
-	const sFONT font = { font32x32, 32, 32 };
+	const sFONT font = { font32x32_Table, 32, 32 };
 
 	const uint8_t read_byte = font.Width / BYTE_BITS;
 	uint8_t tmp = read_byte; (void)tmp;
@@ -648,7 +685,7 @@ static void st7789_drawstring32x32_size( ST7789_par* par, const char* str, uint1
 
 static void st7789_drawfont18x32( ST7789_par* par, char c, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg ){
 	const uint8_t first = 32;
-	const sFONT font = { font32x32, 18, 32 };
+	const sFONT font = { font32x32_Table, 18, 32 };
 
 	const uint8_t read_byte = font.Width / BYTE_BITS;
 	uint8_t tmp = read_byte; (void)tmp;
@@ -709,7 +746,7 @@ static void st7789_drawstring18x32_size( ST7789_par* par, const char* str, uint1
 
 static void st7789_drawfont48x48( ST7789_par* par, char c, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg ){
 	const uint8_t first = 32;
-	const sFONT font = { font48x48, 48, 48 };
+	const sFONT font = { font48x48_Table, 48, 48 };
 
 	const uint8_t read_byte = font.Width / BYTE_BITS;
 	uint8_t tmp = read_byte; (void)tmp;
@@ -770,7 +807,7 @@ static void st7789_drawstring48x48_size( ST7789_par* par, const char* str, uint1
 
 static void st7789_drawfont24x48( ST7789_par* par, char c, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg ){
 	const uint8_t first = 32;
-	const sFONT font = { font48x48, 24, 48 };
+	const sFONT font = { font48x48_Table, 24, 48 };
 
 	const uint8_t read_byte = font.Width / BYTE_BITS;
 	uint8_t tmp = read_byte; (void)tmp;
@@ -832,7 +869,7 @@ static void st7789_drawstring24x48_size( ST7789_par* par, const char* str, uint1
 /**
 static void st7789_drawfont64x64( ST7789_par* par, char c, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg ){
 	const uint8_t first = 32;
-	const sFONT font = { font64x64, 64, 64 };
+	const sFONT font = { font64x64_Table, 64, 64 };
 	const uint8_t line_byte = font.Height / BYTE_BITS;
 
 	if(c < first || c > 126) return;
@@ -1168,8 +1205,8 @@ static void st7789_test_pin(ST7789_par* par, uint8_t pin) {
 void st7789_setup_gpio(ST7789_par* par)
 {
     // Enable GPIO clocks
-    if(par->scl_gpio) dev()->enable_peripheral(par->scl_gpio);
-    if(par->sda_gpio) dev()->enable_peripheral(par->sda_gpio);
+    if(par->scl_gpio) dev()->run->enable_peripheral(par->scl_gpio);
+    if(par->sda_gpio) dev()->run->enable_peripheral(par->sda_gpio);
 
     // CS, DC, RST -> Output
     if(par->cmd_gpio) {
@@ -1263,14 +1300,9 @@ void st7789_setup_spi(ST7789_par* par)
 
 /*** Initial Screen ***/
 static void boot_screen(ST7789_par* par){
-	U_dbyte color = { .var = ST77XX_BLACK };
 	st7789_cs_low(par);
-	st7789_set_window(par, 0, 0, par->width, par->height);
-	for (uint32_t i = 0; i < (uint32_t)(par->width * par->height); i++) {
-		st7789_data(par, color.par.h);
-		st7789_data(par, color.par.l);
-	}
-	st7789_spi_flush(par);
+	st7789_fill_pixels(par, ST77XX_WHITE);
+	st7789_fill_screen(par, ST77XX_BLACK);
 	st7789_cs_high(par);
 }
 
@@ -1287,6 +1319,7 @@ static ST7789_run run_setup = {
 	.start                = st7789_cs_low,
 	.stop                 = st7789_cs_high,
 	.draw_pixel           = st7789_draw_pixel,
+	.fill_pixels          = st7789_fill_pixels,
 	.fill_screen          = st7789_fill_screen,
 	.drawstring           = st7789_drawstring,
 	.drawstring_size      = st7789_drawstring_size,

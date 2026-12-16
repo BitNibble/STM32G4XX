@@ -490,7 +490,7 @@ int main(void)
     rtc()->run->init();
 
     /* Six external active-low buttons on PD8..PD13. */
-    dev()->enable_peripheral(GPIOD);
+    dev()->run->enable_peripheral(GPIOD);
     gpio()->hmoder(GPIOD, MODE_INPUT, BTN_ALL_MASK);
     gpio()->hpupd(GPIOD, GPIO_PULLUP, BTN_ALL_MASK);
     buttons = EXPLODE_enable();

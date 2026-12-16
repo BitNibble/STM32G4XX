@@ -14,7 +14,7 @@ Date:     23/01/2026
 #include "st7789_font.h"
 
 #define ST7789_WIDTH  240
-#define ST7789_HEIGHT 240 // 240 or 320
+#define ST7789_HEIGHT 320 // 240 or 320
 
 /*** Define & Macro ***/
 // RGB to RGB656
@@ -46,6 +46,7 @@ typedef const struct
 	void (*cmd)( ST7789_par* par, uint8_t c);
 	void (*data)( ST7789_par* par, uint8_t d);
 	void (*draw_pixel)( ST7789_par* par, uint16_t x, uint16_t y, uint16_t color);
+	void (*fill_pixels)(ST7789_par* par, uint16_t color);
 	void (*fill_screen)( ST7789_par* par, uint16_t color);
 	void (*drawstring)( ST7789_par* par, const sFONT* font, const char* str, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg );
 	void (*drawstring_size)( ST7789_par* par, const sFONT* font, const char* str, uint16_t x, uint16_t y, uint16_t fg, uint16_t bg, uint16_t size );
