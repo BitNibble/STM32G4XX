@@ -4,6 +4,8 @@
 *.aux
 *.tmp
 *.lst
+*.list
+*.mk
 
 # Generated files
 *.cyclo
@@ -14,9 +16,7 @@
 *.bin
 *.elf
 *.hex
-*.list
 *.map
-*.mk
 *.lss
 
 # Microchip Studio
