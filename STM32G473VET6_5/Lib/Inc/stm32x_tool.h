@@ -10,15 +10,6 @@ Hardware: STM32
 #include <stdint.h>
 
 /*** Define & Macro Constants ***/
-#define ZERO 0
-#define ONE 1UL
-#define TWO 2UL
-#define NIBBLE_BITS 4UL
-#define BYTE_BITS 8UL
-#define DBYTE_BITS 16UL
-#define WORD_BITS 32UL
-#define DWORD_BITS 64UL
-
 #ifndef SET_BIT
     #define SET_BIT(REG, BIT)                    ((REG) |= (BIT))
 #endif

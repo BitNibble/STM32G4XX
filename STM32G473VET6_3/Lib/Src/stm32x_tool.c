@@ -12,6 +12,29 @@ Hardware: STM32
 #include <stdarg.h>
 #include <math.h>
 
+/*** Define & Macro Constants ***/
+#ifndef ZERO
+	#define ZERO 0
+#endif
+#ifndef ONE
+	#define ONE 1UL
+#endif
+#ifndef TWO
+	#define TWO 2UL
+#endif
+#ifndef NIBBLE_BITS
+	#define NIBBLE_BITS 4UL
+#endif
+#ifndef BYTE_BITS
+	#define BYTE_BITS 8UL
+#endif
+#ifndef DBYTE_BITS
+	#define DBYTE_BITS 16UL
+#endif
+#ifndef WORD_BITS
+	#define WORD_BITS 32UL
+#endif
+
 /*** Define and Macro ***/
 #define FTDELAY_SIZE 32
 #define TOGGLE_SIZE 16

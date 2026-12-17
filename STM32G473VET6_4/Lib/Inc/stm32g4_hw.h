@@ -9,6 +9,54 @@ Hardware: STM32G4 Family
 
 #include <stm32g4xx.h>
 
+/*** Define & Macro Constants ***/
+#define ZERO 0
+#define ONE 1UL
+#define TWO 2UL
+#define NIBBLE_BITS 4UL
+#define BYTE_BITS 8UL
+#define DBYTE_BITS 16UL
+#define WORD_BITS 32UL
+#define DWORD_BITS 64UL
+
+typedef union{
+	struct UN8bit{
+		uint8_t bit0:1;
+		uint8_t bit1:1;
+		uint8_t bit2:1;
+		uint8_t bit3:1;
+		uint8_t bit4:1;
+		uint8_t bit5:1;
+		uint8_t bit6:1;
+		uint8_t bit7:1;
+	}par;
+	uint8_t var;
+}U_byte;
+
+typedef union{
+	struct UN16bit{
+		uint8_t l;
+		uint8_t h;
+	}par;
+	uint16_t var;
+}U_dbyte;
+
+typedef union{
+	struct UN32bit{
+		uint16_t l;
+		uint16_t h;
+	}par;
+	uint32_t var;
+}U_word;
+
+typedef union{
+	struct UN64bit{
+		uint32_t l;
+		uint32_t h;
+	}par;
+	uint64_t var;
+}U_dword;
+
 /*** DEV PERIPHERAL BLOCKS ***/
 typedef const struct {
 	NVIC_Type*      nvic;
